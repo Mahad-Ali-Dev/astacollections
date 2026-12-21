@@ -220,7 +220,7 @@ export function ProductDetail({
 
   // Delivery window: dispatch in 1-2 business days + 3-5 days in transit
   // (the terms on /shipping), shown as calendar dates. Approximate on purpose.
-  const fmtDay = (d: Date) => d.toLocaleDateString("en-PK", { weekday: "short", day: "numeric", month: "short" });
+  const fmtDay = (d: Date) => d.toLocaleDateString("en-PK", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Karachi" });
   const arriveFrom = new Date();
   arriveFrom.setDate(arriveFrom.getDate() + 4);
   const arriveTo = new Date();

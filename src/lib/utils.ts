@@ -31,9 +31,14 @@ export function shortName(name: string): string {
   return s || name.trim();
 }
 
+// Always Pakistan time: the server runs in UTC, so without this late-night
+// dates render a day early and then change in the browser.
+const TIME_ZONE = "Asia/Karachi";
+
 export function formatDate(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleDateString("en-PK", {
+    timeZone: TIME_ZONE,
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -43,6 +48,7 @@ export function formatDate(d: Date | string): string {
 export function formatDateTime(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleString("en-PK", {
+    timeZone: TIME_ZONE,
     year: "numeric",
     month: "short",
     day: "numeric",

@@ -62,6 +62,7 @@ export async function ReviewsStrip({
                     <p className="text-sm font-medium truncate">{r.customerName}</p>
                     <p className="text-xs text-muted-foreground">
                       {r.createdAt.toLocaleDateString("en-PK", {
+                        timeZone: "Asia/Karachi",
                         day: "numeric",
                         month: "short",
                         year: "numeric",
