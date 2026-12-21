@@ -15,7 +15,6 @@ export default function TrackOrderPage() {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary mx-auto">
           <Package className="h-8 w-8 text-accent" strokeWidth={1.4} />
         </div>
-        <p className="eyebrow-accent">Order Tracking</p>
         <h1 className="display-2">Track your order</h1>
         <p className="text-muted-foreground max-w-md mx-auto">
           Enter your order number and the email or phone you used at checkout to view live status
@@ -46,7 +45,7 @@ function Step({
   sub: string;
 }) {
   return (
-    <div className="bg-white border border-border rounded-2xl p-5 card-soft">
+    <div className="border border-border bg-background p-5">
       <Icon className="h-5 w-5 text-accent mx-auto mb-2" strokeWidth={1.5} />
       <p className="text-sm font-semibold">{label}</p>
       <p className="eyebrow mt-1">{sub}</p>

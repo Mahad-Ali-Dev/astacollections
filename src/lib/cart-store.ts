@@ -214,6 +214,10 @@ export const useCart = create<CartState>()(
     {
       name: "asta-cart",
       version: 2,
+      // Only the items are kept between visits. The drawer always starts closed,
+      // including for shoppers whose browser saved it as open.
+      partialize: (s) => ({ items: s.items }),
+      merge: (saved, current) => ({ ...current, items: (saved as { items?: CartItem[] } | undefined)?.items ?? [] }),
       // Migrate from v1 (no `key`) → v2 (key required)
       migrate: (persisted: any, version: number) => {
         if (version < 2 && persisted?.items) {

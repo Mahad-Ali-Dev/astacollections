@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShoppingBag, Heart, PlayCircle, Plus } from "lucide-react";
 import { useCart } from "@/lib/cart-store";
-import { formatPrice, getDiscountPercent } from "@/lib/utils";
+import { formatPrice, getDiscountPercent, shortName } from "@/lib/utils";
 import { toast } from "sonner";
 import { FadeImage } from "@/components/ui/fade-image";
 
@@ -83,8 +83,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <article className="group flex flex-col">
       <Link href={href} className="block press">
+        {/* A thin frame round every photo, so mixed photo backgrounds read as one set. */}
+        <div className="border border-border p-1.5 transition-colors group-hover:border-foreground/40 md:p-2.5">
         <div
-          className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-secondary/60 card-soft card-hover"
+          className="relative aspect-[4/5] overflow-hidden bg-secondary/60"
           onMouseEnter={hasVideo ? handleMouseEnter : undefined}
           onMouseLeave={hasVideo ? handleMouseLeave : undefined}
         >
@@ -94,7 +96,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               alt={product.name}
               fill
               sizes="(max-width:768px) 50vw, (max-width:1200px) 33vw, 25vw"
-              className={`object-cover transition-all duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.04] ${
+              className={`object-cover transition-all duration-700 ease-out ${
                 hoverImage ? "[@media(hover:hover)]:group-hover:opacity-0" : ""
               }`}
             />
@@ -136,22 +138,22 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
           {/* Small "Video" badge so customers know there's a clip available */}
           {hasVideo && !outOfStock && (
-            <span className="absolute bottom-3 left-3 bg-foreground/85 text-background text-[11px] uppercase tracking-[0.18em] font-semibold px-2.5 py-1 rounded-full backdrop-blur flex items-center gap-1 group-hover:opacity-0 transition-opacity">
+            <span className="absolute bottom-3 left-3 bg-foreground/85 text-background text-xs font-semibold px-2.5 py-1 rounded-edge flex items-center gap-1 group-hover:opacity-0 transition-opacity">
               <PlayCircle className="h-3 w-3" strokeWidth={2} />
               Video
             </span>
           )}
 
-          {/* Almost every piece is on sale, so the saving sits quietly beside the
-              price below rather than as a big badge on each photo. */}
+          {/* Almost every piece is on sale, so the old price sits quietly beside the
+              new one and the photo carries no sale badge. */}
           {outOfStock ? (
-            <span className="absolute left-3 top-3 rounded-full bg-foreground px-3 py-1 text-xs font-semibold text-background">
+            <span className="absolute left-3 top-3 rounded-edge bg-foreground px-3 py-1 text-xs font-semibold text-background">
               Sold out
             </span>
           ) : (
             product.isFeatured &&
             !discount && (
-              <span className="absolute left-3 top-3 rounded-full bg-foreground px-3 py-1 text-xs font-semibold text-background">
+              <span className="absolute left-3 top-3 rounded-edge bg-foreground px-3 py-1 text-xs font-semibold text-background">
                 Bestseller
               </span>
             )
@@ -167,10 +169,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             }}
             aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
             aria-pressed={wishlisted}
-            className="absolute top-2 right-2 w-11 h-11 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white hover:scale-110 active:scale-95 transition-all"
+            className="absolute top-0 right-0 w-11 h-11 before:absolute before:inset-1.5 before:rounded-full before:bg-background/85 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100"
           >
             <Heart
-              className={`h-4 w-4 transition-colors ${
+              className={`relative h-4 w-4 transition-colors ${
                 wishlisted ? "fill-accent text-accent" : "text-foreground"
               }`}
               strokeWidth={1.6}
@@ -185,40 +187,40 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 type="button"
                 onClick={quickAdd}
                 aria-label={product.hasOptions ? `Choose options for ${product.name}` : `Quick add ${product.name} to bag`}
-                className="absolute bottom-3 left-3 right-3 bg-foreground text-background py-3 text-[11px] uppercase tracking-[0.2em] font-semibold rounded-full opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 transition-all duration-400 ease-out hidden [@media(hover:hover)]:flex items-center justify-center gap-2 shadow-lg"
+                className="absolute bottom-3 left-3 right-3 bg-foreground text-background py-3 text-sm font-medium rounded-edge opacity-0 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 transition-all duration-400 ease-out hidden [@media(hover:hover)]:flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                {product.hasOptions ? "Choose Size" : "Quick Add"}
+                {product.hasOptions ? "Choose options" : "Add to bag"}
               </button>
               {/* Touch screens: a visible round button, clearly separate from the photo tap. */}
               <button
                 type="button"
                 onClick={quickAdd}
                 aria-label={product.hasOptions ? `Choose options for ${product.name}` : `Add ${product.name} to bag`}
-                className="[@media(hover:hover)]:hidden absolute bottom-2 right-2 h-11 w-11 rounded-full bg-white/95 text-foreground shadow-md flex items-center justify-center active:scale-90 transition-transform"
+                className="[@media(hover:hover)]:hidden absolute bottom-0 right-0 h-11 w-11 before:absolute before:inset-1.5 before:rounded-full before:bg-background/85 text-foreground flex items-center justify-center active:scale-90 transition-transform"
               >
-                <ShoppingBag className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                <ShoppingBag className="relative h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
                 {!product.hasOptions && (
-                  <Plus className="absolute top-1.5 right-1.5 h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />
+                  <Plus className="absolute top-2 right-2 h-2 w-2" strokeWidth={3} aria-hidden="true" />
                 )}
               </button>
             </>
           )}
+        </div>
         </div>
       </Link>
 
       <div className="mt-3 px-0.5">
         <Link href={href}>
           <h3 className="font-sans text-sm font-normal leading-snug tracking-normal text-foreground/90 line-clamp-3 transition-colors hover:text-accent md:line-clamp-2 md:text-[15px]">
-            {product.name}
+            {shortName(product.name)}
           </h3>
         </Link>
         <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-base font-semibold tabular-nums md:text-lg">{formatPrice(product.price)}</span>
+          <span className="text-sm tabular-nums text-muted-foreground md:text-[15px]">{formatPrice(product.price)}</span>
           {product.comparePrice && product.comparePrice > product.price && (
             <>
-              <span className="text-xs tabular-nums text-muted-foreground line-through">{formatPrice(product.comparePrice)}</span>
-              <span className="text-xs font-medium text-accent">{discount}% off</span>
+              <span className="text-xs tabular-nums text-muted-foreground/80 line-through">{formatPrice(product.comparePrice)}</span>
             </>
           )}
         </p>

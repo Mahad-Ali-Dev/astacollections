@@ -303,14 +303,14 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
     return (
       <div className="text-center py-20 max-w-md mx-auto">
         <ShoppingBag className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-serif mb-3">
+        <h2 className="text-2xl mb-3">
           {soldOut ? "That piece just sold out" : "Your bag is empty"}
         </h2>
         <p className="text-muted-foreground mb-6">
           {soldOut ? (
             <>
               {removedItems.join(", ")} sold out while it was in your bag, so we
-              couldn&apos;t take the order. We restock quickly — message us on
+              couldn&apos;t take the order. We restock quickly. Message us on
               WhatsApp and we&apos;ll tell you when it&apos;s back.
             </>
           ) : (
@@ -331,7 +331,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
       {/* Mobile-only quick summary header — links to summary section below */}
       <a
         href="#order-summary"
-        className="lg:hidden flex items-center justify-between w-full bg-card border rounded-xl p-4 mb-6 text-sm hover:border-accent transition-colors"
+        className="lg:hidden flex items-center justify-between w-full bg-card border rounded-edge p-4 mb-6 text-sm hover:border-accent transition-colors"
       >
         <span className="flex items-center gap-2 font-medium">
           <ShoppingBag className="h-4 w-4" />
@@ -459,14 +459,14 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
             </div>
 
             {paymentMethod === "COD" && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-4">
+              <div className="border border-border bg-secondary p-5 space-y-4">
                 <div className="flex items-start gap-3">
-                  <Info className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-                  <div className="space-y-2 text-sm text-amber-900">
+                  <Info className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                  <div className="space-y-2 text-sm">
                     <p className="font-semibold">How {settings.codTitle || "Cash on Delivery"} works</p>
                     {isPureCod ? (
                       <ol className="list-decimal pl-5 space-y-1">
-                        <li>Place your order — no advance payment needed.</li>
+                        <li>Place your order. No advance payment needed.</li>
                         <li>
                           Pay <strong>{formatPrice(total)}</strong> in cash to the courier when your
                           order is delivered.
@@ -509,10 +509,10 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
             )}
 
             {paymentMethod === "BANK_TRANSFER" && (
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 space-y-4">
+              <div className="border border-border bg-secondary p-5 space-y-4">
                 <div className="flex items-start gap-3">
-                  <Info className="h-5 w-5 text-blue-700 shrink-0 mt-0.5" />
-                  <div className="space-y-2 text-sm text-blue-900">
+                  <Info className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                  <div className="space-y-2 text-sm">
                     <p className="font-semibold">How {settings.bankTransferTitle || "Bank Transfer"} works</p>
                     <ol className="list-decimal pl-5 space-y-1">
                       <li>
@@ -546,25 +546,25 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
         {/* SUMMARY */}
         <aside id="order-summary" className="lg:sticky lg:top-24 h-fit space-y-4 scroll-mt-28">
-          <div className="border rounded-xl bg-card overflow-hidden">
+          <div className="overflow-hidden bg-secondary">
             <div className="p-6 space-y-4">
-              <h2 className="font-serif text-xl">Order Summary</h2>
+              <h2 className="text-3xl">Order summary</h2>
 
               <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
                 {items.map((i) => (
                   <div key={i.key} className="flex gap-3">
-                    <div className="relative w-14 h-14 rounded-lg bg-muted shrink-0 overflow-hidden border">
+                    <div className="relative w-14 h-14 rounded-edge bg-muted shrink-0">
                       {i.image && (
                         <Image src={i.image} alt={i.name} fill sizes="56px" className="object-cover" />
                       )}
-                      <span className="absolute -top-1.5 -right-1.5 bg-foreground text-background rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold">
+                      <span className="absolute right-0 top-0 bg-foreground text-background text-xs w-5 h-5 flex items-center justify-center font-bold">
                         {i.quantity}
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium line-clamp-1">{i.name}</p>
                       {i.selectedAttributes && Object.keys(i.selectedAttributes).length > 0 && (
-                        <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
                           {Object.entries(i.selectedAttributes).map(([k, v]) => `${k}: ${v}`).join(" · ")}
                         </p>
                       )}
@@ -610,10 +610,10 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   )}
                 </div>
               ) : (
-                <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-3 text-sm">
+                <div className="flex items-center justify-between border border-border bg-background p-3 text-sm">
                   <div className="flex items-center gap-2 min-w-0">
                     <Badge variant="success" className="font-mono">{appliedCoupon.code}</Badge>
-                    <span className="text-xs text-green-800 truncate">
+                    <span className="text-xs truncate">
                       {appliedCoupon.description}
                     </span>
                   </div>
@@ -632,14 +632,14 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                   <Row
                     label={`Bundle discount (${bundleSavingNames(bundleSavings)})`}
                     value={`- ${formatPrice(bundleDiscount)}`}
-                    className="text-green-700"
+                    className="text-accent"
                   />
                 )}
                 {discount > 0 && (
                   <Row
                     label="Coupon discount"
                     value={`- ${formatPrice(discount)}`}
-                    className="text-green-700"
+                    className="text-accent"
                   />
                 )}
                 <Row
@@ -715,7 +715,6 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 function CheckoutSection({
   number,
   title,
-  icon: Icon,
   children,
 }: {
   number: number;
@@ -724,13 +723,10 @@ function CheckoutSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border rounded-xl p-6 md:p-7 bg-card">
+    <section className="border-t border-foreground/25 pt-6 pb-4">
       <div className="flex items-center gap-3 mb-5">
-        <div className="bg-accent/10 text-accent w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm shrink-0">
-          {number}
-        </div>
-        <h2 className="font-serif text-xl flex items-center gap-2">
-          <Icon className="h-4 w-4" />
+        <h2 className="flex items-baseline gap-3 text-[1.875rem] leading-tight">
+          <span className="text-muted-foreground">{number}</span>
           {title}
         </h2>
       </div>
@@ -758,14 +754,14 @@ function PaymentOption({
     <button
       type="button"
       onClick={onClick}
-      className={`relative border-2 rounded-xl p-5 text-left transition ${
+      className={`relative border-2 rounded-edge p-5 text-left transition ${
         selected
           ? "border-accent bg-accent/5 shadow-sm"
           : "border-border hover:border-foreground/30"
       }`}
     >
       {badge && (
-        <span className="absolute -top-2 right-4 bg-accent text-accent-foreground text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+        <span className="absolute -top-2 right-4 bg-accent text-accent-foreground text-xs font-bold px-2 py-0.5 rounded-edge ">
           {badge}
         </span>
       )}
@@ -819,12 +815,12 @@ function BankDetailsBlock({ settings, amount }: { settings: StoreSettings; amoun
     highlight?: boolean;
   }) => (
     <div
-      className={`flex items-center justify-between rounded-lg px-3 py-2.5 ${
-        highlight ? "bg-amber-100/80 border border-amber-300" : "bg-background/70 border"
+      className={`flex items-center justify-between rounded-edge px-3 py-2.5 ${
+        highlight ? "bg-background border border-foreground/30" : "bg-background/70 border"
       }`}
     >
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+        <p className="text-xs text-muted-foreground font-medium">
           {label}
         </p>
         <p className={`text-sm truncate ${highlight ? "font-bold tabular-nums" : "font-mono"}`}>
@@ -872,7 +868,7 @@ function ProofUpload({
   return (
     <div>
       {!file && (
-        <label className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-accent hover:bg-accent/5 transition block bg-background/50">
+        <label className="border-2 border-dashed border-border rounded-edge p-6 text-center cursor-pointer hover:border-accent hover:bg-accent/5 transition block bg-background/50">
           <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
           <p className="text-sm font-medium">{label}</p>
           <p className="text-xs text-muted-foreground mt-1">PNG, JPG up to 5MB</p>
@@ -880,11 +876,11 @@ function ProofUpload({
         </label>
       )}
       {file && preview && (
-        <div className="relative border-2 border-accent rounded-xl overflow-hidden">
+        <div className="relative border-2 border-accent rounded-edge overflow-hidden">
           <img src={preview} alt="Payment proof" className="w-full max-h-64 object-contain bg-muted" />
           <button
             onClick={onClear}
-            className="absolute top-2 right-2 bg-background/90 backdrop-blur p-1.5 rounded-full hover:bg-background"
+            className="absolute top-2 right-2 bg-background/90 p-1.5 rounded-full hover:bg-background"
             aria-label="Remove screenshot"
           >
             <X className="h-4 w-4" />

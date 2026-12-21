@@ -1,20 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Cormorant_Garamond } from "next/font/google";
+import { Instrument_Sans, Cormorant_Garamond } from "next/font/google";
 import { Toaster } from "sonner";
 import { SITE, organizationJsonLd, websiteJsonLd, jsonLdString } from "@/lib/seo";
 import { MetaPixel } from "@/components/analytics/meta-pixel";
 import "./globals.css";
 
-const inter = Inter({
+const sans = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
+// The wordmark and the large section titles.
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-serif",
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600"],
   display: "swap",
 });
 
@@ -90,7 +91,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-PK" className={`${inter.variable} ${cormorant.variable}`}>
+    <html lang="en-PK" className={`${sans.variable} ${cormorant.variable}`}>
       <head>
         <script
           type="application/ld+json"

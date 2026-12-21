@@ -59,7 +59,7 @@ const SOCIALS = [
   { href: SOCIAL.whatsapp, label: "WhatsApp", icon: <WhatsAppIcon className="h-[18px] w-[18px]" /> },
 ];
 
-const linkClass = "flex min-h-[44px] items-center text-sm text-[#f3e7da] transition-colors hover:text-white lg:min-h-[32px]";
+const linkClass = "flex min-h-[44px] items-center text-sm text-[#d9d9d9] transition-colors hover:text-white lg:min-h-[32px]";
 
 /**
  * Dark footer. Below lg: centred logo and sign-up, folding sections,
@@ -79,7 +79,7 @@ export function Footer() {
   );
 
   return (
-    <footer className="mt-10 bg-footer pb-[calc(9rem+env(safe-area-inset-bottom))] text-[#f8f1e9] md:mt-16 md:pb-10 lg:pb-24">
+    <footer className="bg-footer pb-[calc(9rem+env(safe-area-inset-bottom))] text-[#ffffff] md:pb-10 lg:pb-24">
       <div className="container pt-10 lg:pt-14">
         <div className="lg:grid lg:grid-cols-[1.25fr_3fr] lg:gap-10">
           <div className="min-w-0">
@@ -91,15 +91,15 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-6 divide-y divide-[#efe2d4]/30 border-y border-[#efe2d4]/30 lg:mt-0 lg:grid lg:grid-cols-3 lg:gap-10 lg:divide-y-0 lg:border-0">
+          <div className="mt-6 divide-y divide-white/20 border-y border-white/20 lg:mt-0 lg:grid lg:grid-cols-3 lg:gap-10 lg:divide-y-0 lg:border-0">
             <FooterSection title="Shop"><LinkList links={SHOP_LINKS} /></FooterSection>
             <FooterSection title="Help"><LinkList links={HELP_LINKS} /></FooterSection>
             <FooterSection title="Contact">{contact}</FooterSection>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col-reverse items-center gap-5 lg:mt-10 lg:flex-row lg:justify-between lg:border-t lg:border-[#efe2d4]/30 lg:pt-6">
-          <p className="text-xs text-[#f3e7da] lg:text-sm">© {new Date().getFullYear()} Asta Collections</p>
+        <div className="mt-6 flex flex-col-reverse items-center gap-5 lg:mt-10 lg:flex-row lg:justify-between lg:border-t lg:border-white/20 lg:pt-6">
+          <p className="text-xs text-[#d9d9d9] lg:text-sm">© {new Date().getFullYear()} Asta Collections</p>
           <ul className="flex gap-2.5">
             {SOCIALS.map((s) => (
               <li key={s.label}>
@@ -108,7 +108,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="press flex h-11 w-11 items-center justify-center rounded-full border border-[#efe2d4]/80 transition-colors hover:border-white hover:text-white"
+                  className="press flex h-11 w-11 items-center justify-center rounded-full border border-white/50 transition-colors hover:border-white hover:text-white"
                 >
                   {s.icon}
                 </a>

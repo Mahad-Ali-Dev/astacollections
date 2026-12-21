@@ -44,7 +44,7 @@ export function ProductAttributePicker({ attributes, selected, onChange }: Props
         return (
           <div key={attr.id}>
             <div className="flex items-center justify-between mb-3">
-              <label className="text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground">
+              <label className="text-xs font-medium text-muted-foreground">
                 {attr.name}
                 {attr.required && <span className="text-accent ml-1">*</span>}
               </label>
@@ -64,8 +64,8 @@ export function ProductAttributePicker({ attributes, selected, onChange }: Props
                       type="button"
                       disabled={soldOut}
                       onClick={() => pickOption(attr.name, o.value)}
-                      aria-label={soldOut ? `${o.value} — out of stock` : o.value}
-                      title={soldOut ? `${o.value} — out of stock` : o.value}
+                      aria-label={soldOut ? `${o.value}, out of stock` : o.value}
+                      title={soldOut ? `${o.value}, out of stock` : o.value}
                       className={`relative w-10 h-10 rounded-full border-2 transition-all ${
                         soldOut
                           ? "opacity-40 cursor-not-allowed border-border"
@@ -103,7 +103,7 @@ export function ProductAttributePicker({ attributes, selected, onChange }: Props
                       type="button"
                       disabled={soldOut}
                       onClick={() => pickOption(attr.name, o.value)}
-                      aria-label={soldOut ? `${o.value} — out of stock` : o.value}
+                      aria-label={soldOut ? `${o.value}, out of stock` : o.value}
                       className={`relative min-w-[3rem] h-11 px-3 rounded-full text-sm font-semibold tabular-nums transition-all border-2 ${
                         soldOut
                           ? "opacity-40 cursor-not-allowed line-through border-border text-muted-foreground"
@@ -128,8 +128,8 @@ export function ProductAttributePicker({ attributes, selected, onChange }: Props
                       type="button"
                       disabled={soldOut}
                       onClick={() => pickOption(attr.name, o.value)}
-                      aria-label={soldOut ? `${o.value} — out of stock` : o.value}
-                      className={`px-4 h-10 rounded-full text-sm font-medium transition-all border-2 ${
+                      aria-label={soldOut ? `${o.value}, out of stock` : o.value}
+                      className={`px-4 h-10 rounded-edge text-sm font-medium transition-all border-2 ${
                         soldOut
                           ? "opacity-40 cursor-not-allowed line-through border-border text-muted-foreground"
                           : isActive
@@ -144,7 +144,7 @@ export function ProductAttributePicker({ attributes, selected, onChange }: Props
                         </span>
                       ) : null}
                       {soldOut && (
-                        <span className="text-[11px] uppercase ml-1.5 tracking-wide">
+                        <span className="text-xs ml-1.5">
                           · Out
                         </span>
                       )}

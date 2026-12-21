@@ -11,9 +11,9 @@ const buttonVariants = cva(
         default:
           "bg-foreground text-background hover:bg-accent hover:text-accent-foreground",
         gold:
-          "bg-foreground text-background uppercase tracking-[0.18em] font-semibold hover:bg-accent gold-button-glow",
+          "bg-foreground text-background hover:bg-accent",
         rose:
-          "bg-accent text-accent-foreground uppercase tracking-[0.18em] font-semibold hover:bg-accent/90 gold-button-glow",
+          "bg-accent text-accent-foreground hover:bg-accent/90",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
@@ -26,11 +26,11 @@ const buttonVariants = cva(
           "text-foreground underline-offset-4 hover:underline hover:text-accent",
       },
       size: {
-        default: "h-10 px-5 rounded-full",
-        sm: "h-9 px-4 rounded-full text-xs",
-        lg: "h-12 px-8 rounded-full text-sm",
-        xl: "h-14 px-10 rounded-full text-sm",
-        icon: "h-10 w-10 rounded-full",
+        default: "h-10 px-5 rounded-edge",
+        sm: "h-9 px-4 rounded-edge text-xs",
+        lg: "h-12 px-8 rounded-edge text-sm",
+        xl: "h-14 px-10 rounded-edge text-sm",
+        icon: "h-10 w-10 rounded-edge",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

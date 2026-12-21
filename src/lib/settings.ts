@@ -210,7 +210,7 @@ const DEFAULTS: StoreSettings = {
   bankTransferBadge: "",
   bankTransferNote: "",
   checkoutHeading: "Checkout",
-  checkoutSubheading: "Almost there — just a few details.",
+  checkoutSubheading: "Your details and payment.",
 
   // Hero defaults
   hero1Image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1800&auto=format&fit=crop&q=85",

@@ -29,7 +29,7 @@ export function NewsletterForm() {
 
   if (state === "done") {
     return (
-      <p className="flex items-center gap-2 text-sm font-medium text-[#f3e7da]" role="status">
+      <p className="flex items-center gap-2 text-sm font-medium text-[#e5e5e5]" role="status">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
           <Check className="h-4 w-4" aria-hidden="true" />
         </span>
@@ -43,7 +43,7 @@ export function NewsletterForm() {
       <label htmlFor="footer-email" className="sr-only">
         Email address
       </label>
-      <div className="flex h-14 items-center overflow-hidden rounded-full border border-[#efe2d4]/70 bg-transparent transition-all focus-within:border-cream focus-within:ring-2 focus-within:ring-cream/30">
+      <div className="flex h-14 items-center overflow-hidden rounded-edge border border-white/50 bg-transparent transition-all focus-within:border-white">
         <input
           id="footer-email"
           type="email"
@@ -55,13 +55,13 @@ export function NewsletterForm() {
             if (state === "error") setState("idle");
           }}
           placeholder="Your email address"
-          className="h-full min-w-0 flex-1 bg-transparent px-5 text-base text-white placeholder:text-[#eadccd] focus:outline-none md:text-sm"
+          className="h-full min-w-0 flex-1 bg-transparent px-5 text-base text-white placeholder:text-[#cfcfcf] focus:outline-none md:text-sm"
           aria-invalid={state === "error"}
         />
         <button
           type="submit"
           disabled={state === "sending"}
-          className="press mr-1.5 flex h-11 items-center rounded-full bg-cream px-5 text-xs font-semibold uppercase tracking-[0.18em] text-foreground transition-colors hover:bg-white disabled:opacity-60"
+          className="press mr-1.5 flex h-11 items-center rounded-edge bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:bg-white disabled:opacity-60"
         >
           {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Join"}
         </button>

@@ -51,10 +51,10 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Your bag">
-      <div className="absolute inset-0 bg-foreground/40 backdrop-blur-[2px] animate-in fade-in duration-300" onClick={close} aria-hidden />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl animate-in slide-in-from-right duration-300 ease-out">
+      <div className="absolute inset-0 bg-foreground/40 animate-in fade-in duration-300" onClick={close} aria-hidden />
+      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-background shadow-2xl animate-in slide-in-from-right duration-300 ease-out">
         <header className="flex items-center justify-between border-b border-border/70 px-5 py-4 md:px-6">
-          <p className="font-serif text-2xl">
+          <p className="font-serif text-[1.75rem] font-medium leading-tight">
             Your bag{" "}
             {count > 0 && <span className="align-middle font-sans text-sm text-muted-foreground">({count})</span>}
           </p>
@@ -74,13 +74,13 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
               <ShoppingBag className="h-9 w-9 text-accent" strokeWidth={1.4} />
             </div>
             <div>
-              <p className="font-serif text-2xl">Your bag is empty</p>
+              <p className="text-2xl">Your bag is empty</p>
               <p className="mt-1 text-sm text-muted-foreground">Rings, pendant sets and studs for every day.</p>
             </div>
             <Link
               href="/products"
               onClick={close}
-              className="press inline-flex h-12 items-center rounded-full bg-foreground px-7 text-xs font-semibold uppercase tracking-[0.2em] text-background transition-colors hover:bg-accent"
+              className="press inline-flex h-12 items-center rounded-edge bg-foreground px-7 text-sm font-semibold text-background transition-colors hover:bg-accent"
             >
               Start shopping
             </Link>
@@ -100,7 +100,7 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
                   )}
                 </p>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
-                  <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-foreground transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             )}
@@ -111,7 +111,7 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
                   <Link
                     href={`/products/${item.slug}`}
                     onClick={close}
-                    className="relative h-28 w-24 shrink-0 overflow-hidden rounded-2xl bg-secondary"
+                    className="relative h-28 w-24 shrink-0 overflow-hidden rounded-edge bg-secondary"
                   >
                     {item.image && <Image src={item.image} alt={item.name} fill sizes="96px" className="object-cover" />}
                   </Link>
@@ -141,7 +141,7 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
                       </p>
                     )}
                     <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="flex h-11 items-center rounded-full border border-border">
+                      <div className="flex h-11 items-center rounded-edge border border-border">
                         <button
                           type="button"
                           onClick={() => setQty(item.key, item.quantity - 1)}
@@ -174,7 +174,7 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
               </li>
             </ul>
 
-            <footer className="space-y-3 border-t border-border/70 bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-6">
+            <footer className="space-y-3 border-t border-border/70 bg-background px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-6">
               {bundleDiscount > 0 && (
                 <div className="flex items-baseline justify-between gap-4 text-sm font-medium text-emerald-800">
                   <p>Bundle discount ({bundleSavingNames(bundleSavings)})</p>
@@ -183,13 +183,13 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
               )}
               <div className="flex items-baseline justify-between">
                 <p className="text-sm font-medium">Subtotal</p>
-                <p className="font-serif text-2xl tabular-nums">{formatPrice(sub)}</p>
+                <p className="text-2xl tabular-nums">{formatPrice(sub)}</p>
               </div>
               <p className="text-xs text-muted-foreground">Delivery and any coupon are applied at checkout.</p>
               <Link
                 href="/checkout"
                 onClick={close}
-                className="press group flex h-14 items-center justify-center gap-2 rounded-full bg-foreground text-xs font-semibold uppercase tracking-[0.2em] text-background transition-colors hover:bg-accent gold-button-glow"
+                className="press group flex h-14 items-center justify-center gap-2 rounded-edge bg-foreground text-sm font-medium text-background transition-colors hover:bg-accent"
               >
                 Checkout · {formatPrice(sub)}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -200,7 +200,7 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
                     <Banknote className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> {delivery.codLabel}
                   </span>
                 )}
-                <Link href="/cart" onClick={close} className="link-slide ml-auto font-semibold uppercase tracking-[0.16em] text-foreground">
+                <Link href="/cart" onClick={close} className="link-slide ml-auto font-semibold text-foreground">
                   View bag
                 </Link>
               </div>

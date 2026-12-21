@@ -47,7 +47,7 @@ export function LoginForm({ redirect = "/account" }: { redirect?: string }) {
           required
           autoFocus
           placeholder="you@example.com"
-          className="w-full h-12 px-5 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+          className="w-full h-12 px-5 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
         />
       </Field>
       <Field label="Password">
@@ -58,7 +58,7 @@ export function LoginForm({ redirect = "/account" }: { redirect?: string }) {
             onChange={(e) => setPassword(e.target.value)}
             required
             placeholder="Your password"
-            className="w-full h-12 pl-5 pr-12 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+            className="w-full h-12 pl-5 pr-12 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
           />
           <button
             type="button"
@@ -73,7 +73,7 @@ export function LoginForm({ redirect = "/account" }: { redirect?: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-12 bg-foreground text-background rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full h-12 bg-foreground text-background rounded-edge text-sm font-medium hover:bg-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign In"}
       </button>
@@ -135,7 +135,7 @@ export function RegisterForm() {
           required
           autoFocus
           placeholder="As on your ID"
-          className="w-full h-12 px-5 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+          className="w-full h-12 px-5 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
         />
       </Field>
       <Field label="Email">
@@ -145,7 +145,7 @@ export function RegisterForm() {
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           required
           placeholder="you@example.com"
-          className="w-full h-12 px-5 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+          className="w-full h-12 px-5 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
         />
       </Field>
       <Field label="Phone (optional)">
@@ -154,7 +154,7 @@ export function RegisterForm() {
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
           placeholder="03xx-xxxxxxx"
-          className="w-full h-12 px-5 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+          className="w-full h-12 px-5 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
         />
       </Field>
       <Field label="Password">
@@ -166,7 +166,7 @@ export function RegisterForm() {
             required
             minLength={6}
             placeholder="At least 6 characters"
-            className="w-full h-12 pl-5 pr-12 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+            className="w-full h-12 pl-5 pr-12 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
           />
           <button
             type="button"
@@ -181,11 +181,11 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-12 bg-foreground text-background rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full h-12 bg-foreground text-background rounded-edge text-sm font-medium hover:bg-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
       </button>
-      <p className="text-[11px] text-center text-muted-foreground/70 pt-1 uppercase tracking-[0.2em]">
+      <p className="text-xs text-center text-muted-foreground/70 pt-1">
         By signing up you agree to our Terms & Privacy
       </p>
     </form>
@@ -195,7 +195,7 @@ export function RegisterForm() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+      <span className="block text-xs font-medium text-muted-foreground mb-2">
         {label}
       </span>
       {children}

@@ -39,7 +39,7 @@ export function GiftOption({ className = "" }: { className?: string }) {
 
   return (
     <div
-      className={`border rounded-xl p-4 transition-colors ${
+      className={`border rounded-edge p-4 transition-colors ${
         line ? "border-accent bg-accent/5" : "border-border bg-card"
       } ${className}`}
     >
@@ -56,7 +56,7 @@ export function GiftOption({ className = "" }: { className?: string }) {
           }}
           className="h-5 w-5 shrink-0 accent-accent"
         />
-        <span className="relative w-12 h-12 rounded-lg bg-secondary overflow-hidden shrink-0 flex items-center justify-center">
+        <span className="relative w-12 h-12 rounded-edge bg-secondary overflow-hidden shrink-0 flex items-center justify-center">
           {offer.image ? (
             <Image src={offer.image} alt="" fill sizes="48px" className="object-cover" />
           ) : (

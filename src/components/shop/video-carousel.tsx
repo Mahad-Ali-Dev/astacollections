@@ -72,7 +72,7 @@ export function VideoCarousel({
     const el = scrollerRef.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-video-card]");
-    const step = card ? card.offsetWidth + 16 : el.clientWidth * 0.8;
+    const step = card ? card.offsetWidth + 14 : el.clientWidth * 0.8;
     el.scrollBy({ left: step * direction, behavior: "smooth" });
   }
 
@@ -83,15 +83,15 @@ export function VideoCarousel({
   if (items.length === 0) return null;
 
   return (
-    <section className="py-14 md:py-20">
-      <div className="max-w-7xl mx-auto px-4">
+    <section className="py-14 md:py-24">
+      <div className="container">
         {(title || subtitle) && (
-          <div className="mb-8 text-center">
+          <div className="mb-7 md:mb-10">
             {title && (
-              <h2 className="font-serif text-3xl md:text-4xl text-foreground">{title}</h2>
+              <h2 className="title-serif">{title}</h2>
             )}
             {subtitle && (
-              <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+              <p className="mt-3 text-muted-foreground">{subtitle}</p>
             )}
           </div>
         )}
@@ -102,7 +102,7 @@ export function VideoCarousel({
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label="Previous videos"
-              className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white shadow-md border border-border/60 items-center justify-center hover:bg-secondary transition"
+              className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-background border border-border items-center justify-center hover:border-foreground transition"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -112,7 +112,7 @@ export function VideoCarousel({
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label="More videos"
-              className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white shadow-md border border-border/60 items-center justify-center hover:bg-secondary transition"
+              className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-background border border-border items-center justify-center hover:border-foreground transition"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -120,7 +120,7 @@ export function VideoCarousel({
 
           <div
             ref={scrollerRef}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 scroll-px-4 px-4 md:mx-0 md:scroll-px-0 md:px-0 flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {items.map((item, i) => {
               const muted = unmutedIndex !== i;
@@ -131,7 +131,7 @@ export function VideoCarousel({
                       videoRefs.current[i] = el;
                     }}
                     src={item.url}
-                    poster={item.poster || undefined}
+                    poster={item.poster || (item.url.startsWith("https://ik.imagekit.io/") ? `${item.url}/ik-thumbnail.jpg?tr=w-540` : undefined)}
                     muted={muted}
                     loop
                     playsInline
@@ -160,7 +160,7 @@ export function VideoCarousel({
               );
 
               const cardClass =
-                "relative shrink-0 snap-start w-[230px] md:w-[270px] aspect-[9/16] rounded-2xl overflow-hidden bg-secondary border border-border/60";
+                "relative shrink-0 snap-start w-[56vw] max-w-[230px] md:w-[calc((100%-4rem)/5)] md:max-w-none md:min-w-[220px] aspect-[9/16] overflow-hidden bg-secondary";
 
               return item.href ? (
                 <Link key={i} href={item.href} data-video-card className={cardClass}>

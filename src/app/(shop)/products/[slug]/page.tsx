@@ -87,7 +87,14 @@ export default async function ProductDetailPage({
         orderBy: { sortOrder: "asc" },
         include: {
           product: {
-            include: { images: { orderBy: { sortOrder: "asc" }, take: 2 }, _count: { select: { attributes: true } } },
+            include: {
+              images: { orderBy: { sortOrder: "asc" }, take: 2 },
+              // The bundle box asks for each piece's size, colour, etc.
+              attributes: {
+                orderBy: { sortOrder: "asc" },
+                include: { options: { orderBy: { sortOrder: "asc" } } },
+              },
+            },
           },
         },
       },
@@ -119,7 +126,8 @@ export default async function ProductDetailPage({
 
   // New arrivals (excluding current)
   const newArrivals = await prisma.product.findMany({
-    where: { isActive: true, id: { not: product.id } },
+    // Gift wrapping is an add-on, not a new piece.
+    where: { isActive: true, id: { not: product.id }, category: { slug: { not: "gifts" } } },
     include: { images: { orderBy: { sortOrder: "asc" }, take: 2 }, _count: { select: { attributes: true } } },
     orderBy: { createdAt: "desc" },
     take: 4,
@@ -231,7 +239,9 @@ export default async function ProductDetailPage({
         categoryLabel={categoryLabel}
       />
 
-      <SectionSlot page="product" slot="detail" />
+      <div className="-mx-4 sm:-mx-5 md:-mx-6 lg:-mx-8">
+        <SectionSlot page="product" slot="detail" />
+      </div>
 
       <ReviewsSection
         productId={product.id}
@@ -247,10 +257,7 @@ export default async function ProductDetailPage({
       {related.length > 0 && (
         <section className="mt-24">
           <Reveal className="text-center mb-12">
-            <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-              You may also like
-            </p>
-            <h2 className="text-3xl md:text-4xl font-serif">More from this style</h2>
+            <h2 className="title-serif">More from this style</h2>
             <Link
               href={`/category/${product.category.slug}`}
               className="inline-block mt-4 text-sm font-medium underline underline-offset-4 hover:text-accent"
@@ -286,13 +293,9 @@ export default async function ProductDetailPage({
       <SectionSlot page="product" slot="related" />
 
       {newArrivals.length > 0 && (
-        <section className="mt-20 bg-secondary/40 -mx-4 md:-mx-8 px-4 md:px-8 py-16 rounded-3xl">
+        <section className="mt-20 border-t border-border py-14 md:py-24">
           <Reveal className="text-center mb-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-              Just In
-            </p>
-            <h2 className="text-3xl md:text-4xl font-serif">New Arrivals</h2>
-            <p className="text-muted-foreground mt-3">Fresh additions to the collection.</p>
+            <h2 className="title-serif">New in</h2>
           </Reveal>
           <Reveal className="product-grid" stagger={0.06}>
             {newArrivals.map((p) => (

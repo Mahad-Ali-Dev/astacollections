@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Menu, ShoppingBag, Search, X, User, ChevronDown, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart-store";
@@ -53,12 +54,21 @@ export function Header({
   const imageFor = (href: string) => collections.find((c) => c.href === href)?.image ?? null;
   const topCollections = collections.filter((c) => c.topLevel && c.image);
   const NAV_LINKS = navItems && navItems.length > 0 ? navItems : FALLBACK_NAV;
-  const count = useCart((s) => s.count());
+  const savedCount = useCart((s) => s.count());
+  // The bag lives in the browser, so the server always renders it empty: wait
+  // until after the first render to show the count.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const count = ready ? savedCount : 0;
   const open = useCart((s) => s.open);
   const bump = useBump(count);
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // On the home page the header lies over the hero photos until the page scrolls.
+  const home = usePathname() === "/";
+  const over = home && !scrolled;
+  const tone = over ? "light" : "ink";
 
   // Mobile menu: lock page scroll and close on Escape while open.
   useEffect(() => {
@@ -73,7 +83,7 @@ export function Header({
   }, [mobile]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    const onScroll = () => setScrolled(window.scrollY > (window.innerHeight * 0.6));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -98,12 +108,12 @@ export function Header({
   return (
     <>
       {/* Announcement bar — admin-editable from /admin/content */}
-      <div className="bg-foreground text-background text-[11px] uppercase tracking-[0.3em] py-2.5 px-4 text-center font-medium">
+      <div className="bg-footer text-[#fbf7f1] text-xs md:text-sm py-2.5 px-4 text-center font-medium">
         {announcementText}
         {announcementCode && (
           <>
             {" · Use "}
-            <span className="text-rose-300 font-bold">{announcementCode}</span>
+            <span className="font-semibold">{announcementCode}</span>
             {" for 10% off"}
           </>
         )}
@@ -111,27 +121,16 @@ export function Header({
 
       <header
         className={cn(
-          "sticky top-0 z-40 transition-all duration-500",
-          scrolled
-            ? "bg-white/95 backdrop-blur-md border-b border-border/60 shadow-[0_2px_20px_-12px_rgba(40,20,15,0.12)]"
-            : "bg-white border-b border-transparent"
+          "sticky top-0 z-40 border-b transition-colors duration-300",
+          over ? "border-transparent text-[#fbf7f1]" : "border-border bg-background text-foreground",
+          // Same height as the header below, so the hero slides up under it.
+          // A slimmer header once scrolled; the margin makes up the difference so the page never jumps.
+          home && "-mb-[65px]",
+          home ? (scrolled ? "lg:-mb-[101px]" : "lg:-mb-[133px]") : scrolled && "lg:mb-8"
         )}
       >
-        {/* Top utility row — desktop only */}
-        <div className="hidden lg:block border-b border-border/40">
-          <div className="container flex h-9 items-center justify-between text-[11px] text-muted-foreground">
-            <span className="tracking-[0.18em] uppercase">Crafted with care · Made in Pakistan</span>
-            <div className="flex items-center gap-5 tracking-[0.18em] uppercase">
-              <Link href="/track-order" className="hover:text-accent transition-colors">Track Order</Link>
-              <Link href="/about" className="hover:text-accent transition-colors">About</Link>
-              <Link href="/contact" className="hover:text-accent transition-colors">Contact</Link>
-              <Link href="/faq" className="hover:text-accent transition-colors">FAQ</Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Main header — logo LEFT + nav center + utility right */}
-        <div className="container relative flex items-center justify-between gap-4 py-4 md:py-5">
+        {/* Logo centred, menu/search left, account/bag right. From lg the links get their own line. */}
+        <div className={cn("container relative flex h-16 items-center justify-between gap-4", scrolled ? "lg:h-14" : "lg:h-[88px]")}>
           <button
             className="lg:hidden -ml-2 p-2 transition-transform active:scale-95"
             onClick={() => setMobile(!mobile)}
@@ -142,27 +141,52 @@ export function Header({
             {mobile ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          {/* LOGO LEFT — mark only on small phones, mark + wordmark from sm up */}
-          {/* lg:shrink-0 — with min-w-0 alone the box shrank below the wordmark at
-              1024–1279px and the text ran under the first nav links.
-              Below lg it's centred on the screen itself: the icons either side
-              differ in width, so centring between them sits left of true centre. */}
-          <div className="max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2 lg:shrink-0 flex justify-start min-w-0">
-            {/* Phones < 640px: just the mark (saves space, prevents overlap with cart) */}
-            <Logo variant="mark" size="md" className="sm:hidden" />
-            {/* sm – md: mark + wordmark, smaller */}
-            <Logo variant="inline" size="md" className="hidden sm:inline-flex md:hidden" />
-            {/* Tablets: mark + wordmark. 1024-1279px: mark only, so the full nav
-                fits on one line. 1280px+: mark + wordmark again. */}
-            <Logo variant="inline" size="md" className="hidden md:inline-flex lg:hidden xl:inline-flex 2xl:hidden" />
-            <Logo variant="mark" size="md" className="hidden lg:inline-flex xl:hidden" />
-            <Logo variant="inline" size="lg" className="hidden 2xl:inline-flex" />
+          <button type="button" onClick={() => setSearch(true)} className="hidden min-h-[44px] items-center gap-2 text-sm underline-offset-[6px] hover:underline lg:inline-flex">
+            <Search className="h-5 w-5" strokeWidth={1.4} aria-hidden="true" />
+            Search
+          </button>
+
+          {/* Centred on the screen itself: the two sides differ in width. */}
+          <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
+            <Logo variant="mark" size="md" tone={tone} className="sm:hidden" />
+            <Logo variant="inline" size="md" tone={tone} className="hidden sm:inline-flex lg:hidden" />
+            <Logo variant="inline" size={scrolled ? "md" : "lg"} tone={tone} className="hidden lg:inline-flex" />
           </div>
 
-          {/* Desktop nav: one line from 1024px up (nowrap + tighter tracking on
-              narrow desktops). Items with children open a mega panel with
-              collection thumbnails; "Shop All" opens every top collection. */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 2xl:gap-8 flex-1 justify-center min-w-0">
+
+          {/* Right utility */}
+          <div className="flex items-center gap-1 md:gap-2">
+            <button
+              onClick={() => setSearch(true)}
+              aria-label="Search"
+              className="p-2 lg:hidden"
+            >
+              <Search className="h-5 w-5" strokeWidth={1.4} />
+            </button>
+            <Link
+              href="/account"
+              className="hidden md:flex p-2"
+              aria-label="My Account"
+            >
+              <User className="h-5 w-5" strokeWidth={1.4} />
+            </Link>
+            <button
+              onClick={open}
+              className="relative p-2"
+              aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}
+            >
+              <ShoppingBag className={cn("h-5 w-5", bump && "bag-bounce")} strokeWidth={1.4} />
+              {count > 0 && (
+                <span className={cn("absolute top-1 right-1 rounded-full bg-[#efe3da] text-[#2b1c17] min-w-[18px] h-[18px] flex items-center justify-center text-xs font-bold px-1", bump && "count-bump")}>
+                  {count}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop links. Items with children open a panel with collection photos. */}
+        <nav aria-label="Main" className="container hidden h-11 items-center justify-center gap-5 pb-2 lg:flex xl:gap-8">
             {NAV_LINKS.map((l) => {
               const isShopAll = l.href === "/products" && (!l.children || l.children.length === 0);
               const panel =
@@ -172,7 +196,7 @@ export function Header({
                     ? topCollections.map((c) => ({ key: c.href, href: c.href, label: c.name, image: c.image, newTab: false }))
                     : [];
               const linkCls =
-                "inline-flex items-center gap-1 whitespace-nowrap text-[11px] xl:text-xs uppercase tracking-[0.12em] xl:tracking-[0.18em] font-medium text-foreground/85 hover:text-accent transition-colors link-grow";
+                "inline-flex items-center gap-1 whitespace-nowrap text-sm underline-offset-[6px] hover:underline";
               if (panel.length === 0) {
                 return (
                   <Link
@@ -202,7 +226,7 @@ export function Header({
                   {/* Mega panel: opens on hover and on keyboard focus within */}
                   <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4 opacity-0 invisible translate-y-1 group-hover/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-focus-within/menu:opacity-100 group-focus-within/menu:visible group-focus-within/menu:translate-y-0 transition-all duration-200 z-50">
                     <div
-                      className="bg-white border border-border/70 rounded-2xl shadow-[0_24px_60px_-20px_rgba(40,20,15,0.25)] p-4 max-w-[80vw]"
+                      className="max-w-[80vw] border border-border bg-background p-4 text-foreground"
                       style={{ width: Math.min(panel.length, 3) * 180 + 32 }}
                     >
                       <ul
@@ -219,7 +243,7 @@ export function Header({
                                 rel={c.newTab ? "noopener noreferrer" : undefined}
                                 className="group/item block"
                               >
-                                <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-secondary">
+                                <span className="relative block aspect-[4/3] overflow-hidden rounded-edge bg-secondary">
                                   {img && (
                                     <Image
                                       src={img}
@@ -230,7 +254,7 @@ export function Header({
                                     />
                                   )}
                                 </span>
-                                <span className="mt-2 block text-[11px] uppercase tracking-[0.16em] font-medium group-hover/item:text-accent transition-colors">
+                                <span className="mt-2 block text-xs font-medium group-hover/item:text-accent transition-colors">
                                   {c.label}
                                 </span>
                               </Link>
@@ -240,7 +264,7 @@ export function Header({
                       </ul>
                       <Link
                         href={l.href}
-                        className="mt-4 flex items-center justify-between rounded-xl bg-secondary/70 px-4 py-3 text-xs uppercase tracking-[0.18em] font-semibold hover:bg-secondary transition-colors"
+                        className="mt-4 flex items-center justify-between rounded-edge bg-secondary/70 px-4 py-3 text-sm font-semibold hover:bg-secondary transition-colors"
                       >
                         {isShopAll ? "Shop all jewellery" : `All ${l.label.toLowerCase()}`}
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -250,38 +274,7 @@ export function Header({
                 </div>
               );
             })}
-          </nav>
-
-          {/* Right utility */}
-          <div className="flex items-center gap-1 md:gap-2">
-            <button
-              onClick={() => setSearch(true)}
-              aria-label="Search"
-              className="p-2 hover:text-accent transition-all hover:scale-110 active:scale-95"
-            >
-              <Search className="h-5 w-5" strokeWidth={1.6} />
-            </button>
-            <Link
-              href="/account"
-              className="hidden md:flex p-2 hover:text-accent transition-all hover:scale-110 active:scale-95"
-              aria-label="My Account"
-            >
-              <User className="h-5 w-5" strokeWidth={1.6} />
-            </Link>
-            <button
-              onClick={open}
-              className="relative p-2 hover:text-accent transition-all hover:scale-110 active:scale-95"
-              aria-label={`Cart with ${count} items`}
-            >
-              <ShoppingBag className={cn("h-5 w-5", bump && "bag-bounce")} strokeWidth={1.6} />
-              {count > 0 && (
-                <span className={cn("absolute top-1 right-1 bg-accent text-accent-foreground rounded-full min-w-[18px] h-[18px] flex items-center justify-center text-[11px] font-bold px-1", bump && "count-bump")}>
-                  {count}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
+        </nav>
 
 
       </header>
@@ -289,16 +282,16 @@ export function Header({
       {/* Mobile menu: slide-in sheet from the left with an overlay */}
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-foreground/40 backdrop-blur-[2px] animate-in fade-in duration-200" onClick={() => setMobile(false)} aria-hidden />
+          <div className="absolute inset-0 bg-foreground/40 animate-in fade-in duration-200" onClick={() => setMobile(false)} aria-hidden />
           <nav
             id="mobile-nav"
             aria-label="Main menu"
-            className="absolute inset-y-0 left-0 flex w-[86vw] max-w-sm flex-col bg-white shadow-2xl animate-in slide-in-from-left duration-300 ease-out"
+            className="absolute inset-y-0 left-0 flex w-[86vw] max-w-sm flex-col bg-background text-foreground shadow-2xl animate-in slide-in-from-left duration-300 ease-out"
           >
             <div className="flex items-center justify-between border-b border-border/70 px-5 py-3">
               <span className="flex items-center gap-3">
                 <Logo variant="mark" size="sm" />
-                <span className="font-serif text-xl">Menu</span>
+                <span className="text-xl">Menu</span>
               </span>
               <button
                 type="button"
@@ -317,7 +310,7 @@ export function Header({
                       href={l.href}
                       target={l.openInNewTab ? "_blank" : undefined}
                       onClick={() => setMobile(false)}
-                      className="flex min-h-[52px] items-center justify-between font-serif text-xl transition-colors hover:text-accent"
+                      className="flex min-h-[52px] items-center justify-between text-xl transition-colors hover:text-accent"
                     >
                       {l.label}
                       <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -332,9 +325,9 @@ export function Header({
                               href={c.href}
                               target={c.openInNewTab ? "_blank" : undefined}
                               onClick={() => setMobile(false)}
-                              className="press flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-xl border border-border/60 p-1.5 pr-2 transition-colors hover:border-accent"
+                              className="press flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-edge border border-border/60 p-1.5 pr-2 transition-colors hover:border-accent"
                             >
-                              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-secondary">
+                              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-edge bg-secondary">
                                 {img && <Image src={img} alt="" fill sizes="40px" className="object-cover" />}
                               </span>
                               <span className="min-w-0 text-xs leading-tight text-foreground/85">{c.label}</span>
@@ -358,7 +351,7 @@ export function Header({
                   key={x.href}
                   href={x.href}
                   onClick={() => setMobile(false)}
-                  className="flex min-h-[44px] items-center rounded-xl bg-secondary/60 px-3 text-foreground/85"
+                  className="flex min-h-[44px] items-center rounded-edge bg-secondary/60 px-3 text-foreground/85"
                 >
                   {x.label}
                 </Link>

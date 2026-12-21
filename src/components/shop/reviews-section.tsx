@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Star, Loader2, MessageSquare, X, Check, BadgeCheck, PenLine } from "lucide-react";
+import { Star, Loader2, X, Check, BadgeCheck, PenLine } from "lucide-react";
 import { toast } from "sonner";
 import { cn, formatDate } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ export function Stars({ rating, className = "h-3.5 w-3.5" }: { rating: number; c
           <span key={i} className={cn("relative inline-block", className)} aria-hidden="true">
             <Star className={cn("absolute inset-0 h-full w-full fill-border text-border")} />
             <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star className={cn("h-full w-full fill-amber-400 text-amber-400", className)} />
+              <Star className={cn("h-full w-full fill-foreground text-foreground", className)} />
             </span>
           </span>
         );
@@ -163,7 +163,6 @@ export function ReviewsSection({
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10">
           <div>
             <p className="eyebrow-accent flex items-center gap-3">
-              <span className="h-px w-8 bg-accent" aria-hidden="true" />
               {isStore ? "Store reviews" : "Reviews"}
             </p>
             <h2 className="display-2 mt-3">
@@ -178,7 +177,7 @@ export function ReviewsSection({
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.2em] text-background transition-colors hover:bg-accent"
+            className="inline-flex h-12 items-center gap-2 rounded-edge bg-foreground px-6 text-sm font-semibold text-background transition-colors hover:bg-accent"
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
             Write a review
@@ -186,9 +185,10 @@ export function ReviewsSection({
         </div>
 
         {/* Summary: big rating + clickable bars (adapted from 21st.dev "Review Filter Bars", ruixen.ui) */}
-        <div className="grid gap-8 rounded-[2rem] border border-border/70 bg-white p-6 md:grid-cols-[220px_1fr] md:gap-12 md:p-10">
+        {count > 0 && (
+        <div className="grid gap-8 border-y border-border py-8 md:grid-cols-[220px_1fr] md:gap-12 md:p-10">
           <div className="text-center md:border-r md:border-border/70 md:pr-10 md:text-left">
-            <p className="font-serif text-6xl leading-none md:text-7xl">{count > 0 ? avg.toFixed(1) : "–"}</p>
+            <p className="text-6xl leading-none md:text-7xl">{count > 0 ? avg.toFixed(1) : "–"}</p>
             <div className="mt-3">
               <Stars rating={avg} className="h-5 w-5" />
             </div>
@@ -209,13 +209,13 @@ export function ReviewsSection({
                   disabled={d.count === 0}
                   onClick={() => setFilter(d.star >= 4 ? (d.star as 5 | 4) : 3)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors disabled:cursor-default disabled:opacity-50",
+                    "flex w-full items-center gap-3 rounded-edge border px-3 py-2 text-left transition-colors disabled:cursor-default disabled:opacity-50",
                     active ? "border-accent bg-accent/5" : "border-transparent hover:border-border"
                   )}
                 >
                   <span className="w-10 shrink-0 text-xs font-medium tabular-nums">{d.star} ★</span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
-                    <span className="block h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
+                    <span className="block h-full rounded-full bg-foreground" style={{ width: `${pct}%` }} />
                   </span>
                   <span className="w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{d.count}</span>
                 </button>
@@ -223,6 +223,7 @@ export function ReviewsSection({
             })}
           </div>
         </div>
+        )}
 
         {reviews.length > 0 && (
           <div className="mt-8 flex flex-wrap gap-2" role="radiogroup" aria-label="Show reviews">
@@ -234,7 +235,7 @@ export function ReviewsSection({
                 aria-checked={filter === c.key}
                 onClick={() => setFilter(c.key)}
                 className={cn(
-                  "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors",
+                  "inline-flex h-10 items-center gap-1.5 rounded-edge border px-4 text-sm transition-colors",
                   filter === c.key ? "border-foreground bg-foreground text-background" : "border-border hover:border-accent"
                 )}
               >
@@ -248,11 +249,7 @@ export function ReviewsSection({
         )}
 
         {reviews.length === 0 ? (
-          <div className="py-16 text-center">
-            <MessageSquare className="mx-auto mb-4 h-10 w-10 text-muted-foreground" strokeWidth={1.4} aria-hidden="true" />
-            <p className="mb-2 font-serif text-xl">No reviews yet</p>
-            <p className="text-sm text-muted-foreground">Be the first to share your experience.</p>
-          </div>
+          <p className="border-t border-border pt-6 text-muted-foreground">No reviews for this piece yet. Bought it? Be the first to write one.</p>
         ) : (
           <>
             {groups.length === 0 ? (
@@ -273,7 +270,7 @@ export function ReviewsSection({
                   type="button"
                   onClick={loadMore}
                   disabled={loadingMore}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-7 text-xs font-semibold uppercase tracking-[0.2em] transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+                  className="inline-flex h-11 items-center gap-2 rounded-edge border border-border px-7 text-sm font-semibold transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
                 >
                   {loadingMore ? "Loading…" : `Load ${Math.min(50, remaining)} more`}
                 </button>
@@ -295,12 +292,12 @@ export function ReviewsSection({
 
 function ReviewCard({ review, showProduct }: { review: Review; showProduct?: boolean }) {
   return (
-    <article className="h-full rounded-2xl border border-border/70 bg-white p-6 transition-colors hover:border-accent/40">
+    <article className="h-full border-t border-foreground/25 pt-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-100 to-rose-200 font-serif text-base text-rose-800"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-base text-rose-800"
           >
             {review.customerName.trim().charAt(0).toUpperCase()}
           </span>
@@ -308,7 +305,7 @@ function ReviewCard({ review, showProduct }: { review: Review; showProduct?: boo
             <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
               {review.customerName}
               {review.verified && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
                   <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verified buyer
                 </span>
               )}
@@ -321,12 +318,12 @@ function ReviewCard({ review, showProduct }: { review: Review; showProduct?: boo
       {showProduct && review.product && (
         <a
           href={`/products/${review.product.slug}`}
-          className="mt-3 inline-block text-[11px] uppercase tracking-[0.16em] text-accent hover:underline"
+          className="mt-3 inline-block text-xs text-accent hover:underline"
         >
           {review.product.name}
         </a>
       )}
-      {review.title && <p className="mt-3 font-serif text-lg leading-tight">{review.title}</p>}
+      {review.title && <p className="mt-3 text-lg leading-tight">{review.title}</p>}
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">{review.body}</p>
     </article>
   );
@@ -385,8 +382,8 @@ function ReviewFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in">
-      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl p-7 md:p-9 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 slide-in-from-bottom-3 duration-300">
+      <div className="absolute inset-0 bg-foreground/60" onClick={onClose} />
+      <div className="relative bg-background w-full max-w-lg rounded-edge shadow-2xl p-7 md:p-9 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 slide-in-from-bottom-3 duration-300">
         <button
           onClick={onClose}
           aria-label="Close"
@@ -400,20 +397,20 @@ function ReviewFormModal({
             <div className="bg-green-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
               <Check className="h-8 w-8 text-green-600" />
             </div>
-            <h3 className="font-serif text-3xl">Thank you!</h3>
+            <h3 className="text-3xl">Thank you!</h3>
             <p className="text-sm text-muted-foreground max-w-xs mx-auto">
               Your review has been submitted. We&apos;ll publish it after a quick review.
             </p>
             <button
               onClick={onClose}
-              className="inline-flex bg-foreground text-background px-7 h-12 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors items-center gap-2 gold-button-glow"
+              className="inline-flex bg-foreground text-background px-7 h-12 rounded-edge text-sm font-semibold hover:bg-accent transition-colors items-center gap-2"
             >
               Close
             </button>
           </div>
         ) : (
           <>
-            <h3 className="font-serif text-2xl md:text-3xl mb-2">Write a review</h3>
+            <h3 className="text-2xl md:text-3xl mb-2">Write a review</h3>
             <p className="text-sm text-muted-foreground mb-6">
               Help other customers by sharing your experience.
             </p>
@@ -421,7 +418,7 @@ function ReviewFormModal({
             <form onSubmit={submit} className="space-y-4">
               {/* Rating */}
               <div>
-                <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-3">
+                <span className="block text-xs font-medium text-muted-foreground mb-3">
                   Your rating
                 </span>
                 <div className="flex gap-1">
@@ -449,7 +446,7 @@ function ReviewFormModal({
 
               {/* Title */}
               <label className="block">
-                <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+                <span className="block text-xs font-medium text-muted-foreground mb-2">
                   Headline (optional)
                 </span>
                 <input
@@ -458,13 +455,13 @@ function ReviewFormModal({
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Sum it up in a few words"
                   maxLength={120}
-                  className="w-full h-11 px-4 rounded-xl border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+                  className="w-full h-11 px-4 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
                 />
               </label>
 
               {/* Body */}
               <label className="block">
-                <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+                <span className="block text-xs font-medium text-muted-foreground mb-2">
                   Your review *
                 </span>
                 <textarea
@@ -474,9 +471,9 @@ function ReviewFormModal({
                   placeholder="Tell other customers about quality, fit, and how you wear it..."
                   rows={4}
                   maxLength={2000}
-                  className="w-full px-4 py-3 rounded-xl border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors resize-none"
                 />
-                <p className="text-[11px] text-muted-foreground text-right mt-1">
+                <p className="text-xs text-muted-foreground text-right mt-1">
                   {body.length} / 2000
                 </p>
               </label>
@@ -485,7 +482,7 @@ function ReviewFormModal({
               {!customer && (
                 <div className="grid sm:grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+                    <span className="block text-xs font-medium text-muted-foreground mb-2">
                       Your name *
                     </span>
                     <input
@@ -493,11 +490,11 @@ function ReviewFormModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      className="w-full h-11 px-4 rounded-xl border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+                      className="w-full h-11 px-4 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
                     />
                   </label>
                   <label className="block">
-                    <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+                    <span className="block text-xs font-medium text-muted-foreground mb-2">
                       Email *
                     </span>
                     <input
@@ -505,7 +502,7 @@ function ReviewFormModal({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full h-11 px-4 rounded-xl border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+                      className="w-full h-11 px-4 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
                     />
                   </label>
                 </div>
@@ -514,7 +511,7 @@ function ReviewFormModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-12 bg-foreground text-background rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
+                className="w-full h-12 bg-foreground text-background rounded-edge text-sm font-medium hover:bg-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
               >
                 {submitting ? (
                   <>
@@ -526,7 +523,7 @@ function ReviewFormModal({
                 )}
               </button>
 
-              <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground/70 text-center">
+              <p className="text-xs text-muted-foreground/70 text-center">
                 Reviews appear after a brief moderation
               </p>
             </form>

@@ -95,11 +95,11 @@ export function TrackOrderClient() {
     <>
       <form
         onSubmit={submit}
-        className="bg-white border border-border rounded-3xl p-6 md:p-8 card-soft space-y-4"
+        className="border border-border bg-background p-6 md:p-8 space-y-4"
       >
         <div className="grid sm:grid-cols-2 gap-3">
           <label className="block">
-            <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+            <span className="block text-xs font-medium text-muted-foreground mb-2">
               Order Number
             </span>
             <input
@@ -108,11 +108,11 @@ export function TrackOrderClient() {
               onChange={(e) => setOrderNumber(e.target.value)}
               required
               placeholder="ASTA-XXXXXXXX-XXXX"
-              className="w-full h-12 px-4 rounded-full border border-border bg-white text-sm font-mono uppercase focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+              className="w-full h-12 px-4 rounded-edge border border-border bg-white text-sm font-mono uppercase focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
             />
           </label>
           <label className="block">
-            <span className="block text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground mb-2">
+            <span className="block text-xs font-medium text-muted-foreground mb-2">
               Email or Phone
             </span>
             <input
@@ -121,14 +121,14 @@ export function TrackOrderClient() {
               onChange={(e) => setContact(e.target.value)}
               required
               placeholder="you@example.com or 03XX XXXXXXX"
-              className="w-full h-12 px-4 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+              className="w-full h-12 px-4 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
             />
           </label>
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="w-full h-12 bg-foreground text-background rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full h-12 bg-foreground text-background rounded-edge text-sm font-medium hover:bg-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>
@@ -142,13 +142,13 @@ export function TrackOrderClient() {
             </>
           )}
         </button>
-        <p className="text-[11px] text-center text-muted-foreground/80">
+        <p className="text-xs text-center text-muted-foreground/80">
           Your order number was shown when you placed the order, and emailed if you gave an email.
         </p>
       </form>
 
       {error && (
-        <div className="mt-6 bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="mt-6 bg-red-50 border border-red-200 text-red-700 rounded-edge p-4 text-sm flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <span className="font-medium">⚠</span>
           <p>{error}</p>
         </div>
@@ -157,7 +157,7 @@ export function TrackOrderClient() {
       {order && (
         <div className="mt-10 space-y-6 animate-in fade-in slide-in-from-bottom-3 duration-500">
           {/* Header card */}
-          <section className="bg-gradient-to-br from-secondary via-rose-50 to-white border border-border rounded-3xl p-7 md:p-9 card-soft">
+          <section className="bg-background border border-border rounded-edge p-7 md:p-9">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <p className="eyebrow-accent">Order</p>
@@ -190,26 +190,26 @@ export function TrackOrderClient() {
 
           {/* Tracking card */}
           {order.trackingNumber || order.courierName ? (
-            <section className="bg-white border-2 border-accent/40 rounded-3xl p-7 md:p-9">
+            <section className="border border-border bg-background p-7 md:p-9">
               <div className="flex items-center gap-3 mb-5">
                 <div className="bg-accent/10 w-11 h-11 rounded-full flex items-center justify-center">
                   <Truck className="h-5 w-5 text-accent" strokeWidth={1.6} />
                 </div>
                 <div>
                   <p className="eyebrow-accent">Shipping</p>
-                  <h3 className="font-serif text-xl">Your order is on its way</h3>
+                  <h3 className="text-xl">Your order is on its way</h3>
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 {order.courierName && (
-                  <div className="bg-secondary/50 rounded-xl p-4">
+                  <div className="bg-secondary/50 rounded-edge p-4">
                     <p className="eyebrow mb-1">Courier</p>
                     <p className="font-medium">{order.courierName}</p>
                   </div>
                 )}
                 {order.trackingNumber && (
-                  <div className="bg-secondary/50 rounded-xl p-4">
+                  <div className="bg-secondary/50 rounded-edge p-4">
                     <p className="eyebrow mb-1">Tracking number</p>
                     <button
                       onClick={copyTracking}
@@ -221,7 +221,7 @@ export function TrackOrderClient() {
                   </div>
                 )}
                 {order.shippedAt && (
-                  <div className="bg-secondary/50 rounded-xl p-4 sm:col-span-2">
+                  <div className="bg-secondary/50 rounded-edge p-4 sm:col-span-2">
                     <p className="eyebrow mb-1">Shipped on</p>
                     <p className="font-medium text-sm">
                       {formatDateTime(new Date(order.shippedAt))}
@@ -235,7 +235,7 @@ export function TrackOrderClient() {
                   href={order.trackingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-2 bg-foreground text-background px-7 h-12 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow"
+                  className="mt-5 inline-flex items-center gap-2 bg-foreground text-background px-7 h-12 rounded-edge text-sm font-semibold hover:bg-accent transition-colors"
                 >
                   Track on courier site
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -243,9 +243,9 @@ export function TrackOrderClient() {
               )}
             </section>
           ) : (
-            <section className="bg-white border border-border rounded-3xl p-7 md:p-9 text-center">
+            <section className="border border-border bg-background p-7 md:p-9 text-center">
               <Package className="h-10 w-10 text-muted-foreground mx-auto mb-3" strokeWidth={1.4} />
-              <h3 className="font-serif text-xl mb-2">Tracking not available yet</h3>
+              <h3 className="text-xl mb-2">Tracking not available yet</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 Tracking details will be added once your order ships. We&apos;ll email you the
                 moment it&apos;s on its way.
@@ -254,12 +254,12 @@ export function TrackOrderClient() {
           )}
 
           {/* Items + summary */}
-          <section className="bg-white border border-border rounded-3xl p-7 md:p-9">
-            <h3 className="font-serif text-xl mb-5">Order items</h3>
+          <section className="border border-border bg-background p-7 md:p-9">
+            <h3 className="text-xl mb-5">Order items</h3>
             <div className="divide-y divide-border/60">
               {order.items.map((i, idx) => (
                 <div key={`${i.sku}-${idx}`} className="flex gap-4 py-4">
-                  <div className="relative w-16 h-16 rounded-xl bg-secondary shrink-0 overflow-hidden">
+                  <div className="relative w-16 h-16 rounded-edge bg-secondary shrink-0 overflow-hidden">
                     {i.image && (
                       <Image src={i.image} alt={i.name} fill sizes="64px" className="object-cover" />
                     )}
@@ -267,7 +267,7 @@ export function TrackOrderClient() {
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm line-clamp-2">{i.name}</p>
                     {i.selectedAttributes && Object.keys(i.selectedAttributes).length > 0 && (
-                      <p className="text-[11px] text-accent mt-0.5">
+                      <p className="text-xs text-accent mt-0.5">
                         {Object.entries(i.selectedAttributes)
                           .map(([k, v]) => `${k}: ${v}`)
                           .join(" · ")}
@@ -328,7 +328,7 @@ export function TrackOrderClient() {
 
           {/* Shipping address + contact */}
           <section className="grid sm:grid-cols-2 gap-4">
-            <div className="bg-white border border-border rounded-2xl p-5">
+            <div className="border border-border bg-background p-5">
               <p className="eyebrow-accent mb-2 flex items-center gap-2">
                 <MapPin className="h-3 w-3" />
                 Shipping to
@@ -339,7 +339,7 @@ export function TrackOrderClient() {
                 {order.shippingArea && `, ${order.shippingArea}`}
               </p>
             </div>
-            <div className="bg-white border border-border rounded-2xl p-5">
+            <div className="border border-border bg-background p-5">
               <p className="eyebrow-accent mb-2 flex items-center gap-2">
                 <Mail className="h-3 w-3" />
                 Need help?
@@ -372,7 +372,7 @@ function StatusTimeline({ current }: { current: string }) {
 
   if (isCancelled) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 text-center font-medium">
+      <div className="bg-red-50 border border-red-200 rounded-edge p-4 text-sm text-red-700 text-center font-medium">
         This order has been cancelled
       </div>
     );
@@ -408,17 +408,14 @@ function StatusTimeline({ current }: { current: string }) {
               <div
                 className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-500 z-10 ${
                   reached
-                    ? "bg-accent text-accent-foreground shadow-lg shadow-accent/30"
+                    ? "bg-accent text-accent-foreground "
                     : "bg-secondary text-muted-foreground"
                 } ${isCurrent ? "scale-110 ring-4 ring-accent/20" : ""}`}
               >
                 <StepIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.8} />
-                {isCurrent && (
-                  <span className="absolute inset-0 rounded-full bg-accent/40 animate-ping" />
-                )}
               </div>
               <p
-                className={`mt-2 text-[11px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] font-medium leading-tight ${
+                className={`mt-2 text-[11px] sm:text-[11px]  font-medium leading-tight ${
                   reached ? "text-foreground" : "text-muted-foreground"
                 }`}
               >

@@ -31,7 +31,7 @@ const config: Config = {
         espresso: "#46291f",
         // The footer's own background. Its small text is #eadccd or lighter, so
         // this can't go much lighter than #626262 and keep 4.5:1.
-        footer: "#1a1a1a",
+        footer: "#2b1c17",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -73,6 +73,8 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // Storefront corners: photos, buttons and panels.
+        edge: "2px",
       },
       keyframes: {
         "accordion-down": {

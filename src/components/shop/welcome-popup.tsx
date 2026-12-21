@@ -125,9 +125,9 @@ export function WelcomePopup({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 animate-in fade-in duration-300">
-      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={close} />
+      <div className="absolute inset-0 bg-foreground/60" onClick={close} />
 
-      <div role="dialog" aria-modal="true" aria-label="Welcome offer" className="relative bg-white w-full max-w-sm md:max-w-3xl rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl flex flex-col md:grid md:grid-cols-2 animate-in zoom-in-95 slide-in-from-bottom-4 duration-500 max-h-[92svh]">
+      <div role="dialog" aria-modal="true" aria-label="Welcome offer" className="relative bg-background w-full max-w-sm md:max-w-3xl rounded-edge md:rounded-edge overflow-hidden shadow-2xl flex flex-col md:grid md:grid-cols-2 animate-in zoom-in-95 slide-in-from-bottom-4 duration-500 max-h-[92svh]">
         {/* Image: beside the copy on desktop. A strip on top on phones, taller on
             tall screens, gone when a short screen or the keyboard leaves no room. */}
         <div className="relative h-24 shrink-0 bg-secondary/50 max-md:[@media(max-height:560px)]:hidden max-md:[@media(min-height:720px)]:h-40 md:h-auto md:min-h-[480px]">
@@ -153,13 +153,13 @@ export function WelcomePopup({
 
           {step === "intro" && (
             <div className="space-y-4 md:space-y-5 animate-in fade-in slide-in-from-right-2 duration-500">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-accent/10 text-accent rounded-full text-[11px] uppercase tracking-[0.3em] font-semibold w-fit">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-accent/10 text-accent rounded-edge text-xs font-semibold w-fit">
                 <Sparkles className="h-3.5 w-3.5" />
                 Welcome
               </div>
 
-              <h2 className="font-serif text-3xl md:text-5xl text-balance leading-[1.05]">
-                Get <span className="rose-gold-text italic">10% off</span> your first order
+              <h2 className="text-3xl md:text-5xl text-balance leading-[1.05]">
+                Get <span>10% off</span> your first order
               </h2>
 
               <p className="text-muted-foreground text-pretty">
@@ -175,11 +175,11 @@ export function WelcomePopup({
                   placeholder="your@email.com"
                   required
                   autoFocus
-                  className="w-full h-12 px-5 rounded-full border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
+                  className="w-full h-12 px-5 rounded-edge border border-border bg-white text-sm focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
                 />
                 <button
                   type="submit"
-                  className="w-full h-12 bg-foreground text-background rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow"
+                  className="w-full h-12 bg-foreground text-background rounded-edge text-sm font-medium hover:bg-accent transition-colors"
                 >
                   Get My 10% Off
                 </button>
@@ -192,7 +192,7 @@ export function WelcomePopup({
                 No thanks, I&apos;ll pay full price
               </button>
 
-              <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground/70 pt-1">
+              <p className="text-xs text-muted-foreground/70 pt-1">
                 We respect your inbox · Unsubscribe anytime
               </p>
             </div>
@@ -200,13 +200,13 @@ export function WelcomePopup({
 
           {step === "code" && (
             <div className="space-y-5 animate-in fade-in slide-in-from-right-2 duration-500">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-full text-[11px] uppercase tracking-[0.3em] font-semibold w-fit">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-edge text-xs font-semibold w-fit">
                 <Check className="h-3.5 w-3.5" />
                 You&apos;re in
               </div>
 
-              <h2 className="font-serif text-3xl md:text-5xl text-balance leading-[1.05]">
-                Here&apos;s your <span className="rose-gold-text italic">code.</span>
+              <h2 className="text-3xl md:text-5xl text-balance leading-[1.05]">
+                Here&apos;s your <span>code.</span>
               </h2>
 
               <p className="text-muted-foreground">
@@ -215,9 +215,9 @@ export function WelcomePopup({
 
               <button
                 onClick={copyCode}
-                className="w-full bg-secondary border-2 border-dashed border-accent rounded-2xl py-6 px-6 hover:bg-accent/5 transition-colors group"
+                className="w-full bg-secondary border-2 border-dashed border-accent rounded-edge py-6 px-6 hover:bg-accent/5 transition-colors group"
               >
-                <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-2">
+                <p className="text-xs text-muted-foreground mb-2">
                   Tap to copy
                 </p>
                 <p className="font-mono text-3xl md:text-4xl font-bold tracking-[0.2em] flex items-center justify-center gap-3">
@@ -233,13 +233,13 @@ export function WelcomePopup({
               <Link
                 href="/products"
                 onClick={close}
-                className="w-full inline-flex items-center justify-center h-12 bg-foreground text-background rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors gold-button-glow"
+                className="w-full inline-flex items-center justify-center h-12 bg-foreground text-background rounded-edge text-sm font-medium hover:bg-accent transition-colors"
               >
                 Start Shopping
               </Link>
 
               <div className="flex items-center justify-center gap-3 pt-2">
-                <p className="text-[11px] uppercase tracking-[0.32em] text-muted-foreground">Follow us</p>
+                <p className="text-xs text-muted-foreground">Follow us</p>
                 <a
                   href="https://www.instagram.com/astacollections"
                   target="_blank"

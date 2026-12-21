@@ -29,15 +29,14 @@ export default async function AccountPage() {
   return (
     <div className="container py-12 md:py-16 max-w-5xl">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-secondary via-rose-50 to-white border border-border rounded-3xl p-8 md:p-12 mb-10 card-soft">
+      <div className="bg-background border border-border rounded-edge p-8 md:p-12 mb-10">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center font-serif text-2xl">
+            <div className="w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center text-2xl">
               {customer.name.charAt(0).toUpperCase()}
             </div>
             <div>
-              <p className="eyebrow-accent mb-1">My Account</p>
-              <h1 className="font-serif text-3xl md:text-4xl">Welcome, {customer.name.split(" ")[0]}</h1>
+              <h1 className="display-2">Welcome, {customer.name.split(" ")[0]}</h1>
               <p className="text-sm text-muted-foreground mt-1">{customer.email}</p>
             </div>
           </div>
@@ -54,30 +53,30 @@ export default async function AccountPage() {
       {/* Orders */}
       <section>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-serif text-2xl flex items-center gap-2">
+          <h2 className="text-3xl flex items-center gap-2">
             <Package className="h-5 w-5 text-accent" strokeWidth={1.6} />
             Order History
           </h2>
           <Link
             href="/products"
-            className="text-xs uppercase tracking-[0.2em] font-semibold text-accent hover:underline"
+            className="text-xs font-semibold text-accent hover:underline"
           >
             Continue Shopping
           </Link>
         </div>
 
         {orders.length === 0 ? (
-          <div className="text-center py-16 bg-white border border-border rounded-3xl">
+          <div className="text-center py-16 border-y border-border">
             <div className="bg-secondary w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5">
               <ShoppingBag className="h-9 w-9 text-accent" strokeWidth={1.4} />
             </div>
-            <p className="font-serif text-xl mb-2">No orders yet</p>
+            <p className="text-xl mb-2">No orders yet</p>
             <p className="text-sm text-muted-foreground mb-6 max-w-xs mx-auto">
               Browse our collection and your orders will appear here.
             </p>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 bg-foreground text-background px-7 h-12 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors"
+              className="inline-flex items-center gap-2 bg-foreground text-background px-7 h-12 rounded-edge text-sm font-semibold hover:bg-accent transition-colors"
             >
               Browse Products
               <ArrowRight className="h-3.5 w-3.5" />
@@ -88,10 +87,10 @@ export default async function AccountPage() {
             {orders.map((o) => (
               <article
                 key={o.id}
-                className="bg-white border border-border rounded-2xl p-5 hover:border-accent/50 hover:shadow-sm transition-all flex items-center gap-5"
+                className="border border-border bg-background p-5 hover:border-accent/50 hover:shadow-sm transition-all flex items-center gap-5"
               >
                 {o.items[0]?.image && (
-                  <div className="relative w-16 h-16 rounded-xl bg-secondary shrink-0 overflow-hidden">
+                  <div className="relative w-16 h-16 rounded-edge bg-secondary shrink-0 overflow-hidden">
                     <Image src={o.items[0].image} alt="" fill sizes="64px" className="object-cover" />
                   </div>
                 )}
@@ -145,8 +144,8 @@ export default async function AccountPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground mb-1">{label}</p>
-      <p className="font-serif text-xl md:text-2xl">{value}</p>
+      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+      <p className="text-xl md:text-2xl">{value}</p>
     </div>
   );
 }

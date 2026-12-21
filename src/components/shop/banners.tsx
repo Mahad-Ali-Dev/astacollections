@@ -27,46 +27,25 @@ export function FullBanner({
 
   if (variant === "dark") {
     return (
-      <div className="container">
-        <div className="bg-foreground text-background rounded-3xl overflow-hidden grid md:grid-cols-2 items-center my-12">
-          <div className={`relative aspect-[4/5] md:aspect-square overflow-hidden ${imageOrder}`}>
-            <Image
-              src={image}
-              alt={typeof title === "string" ? title : "Banner"}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
-          <div className={`p-8 md:p-14 space-y-5 ${textOrder}`}>
-            {eyebrow && (
-              <p className="text-[11px] uppercase tracking-[0.3em] text-accent font-semibold flex items-center gap-3">
-                <span className="h-px w-8 bg-accent" />
-                {eyebrow}
-              </p>
-            )}
-            <h2 className="display-2">{title}</h2>
-            {description && (
-              <p className="text-base text-pretty leading-relaxed text-background/75 max-w-md">
-                {description}
-              </p>
-            )}
-            <Link
-              href={cta.href}
-              className="group inline-flex items-center gap-2 bg-accent text-accent-foreground px-7 h-12 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-white hover:text-foreground transition-all"
-            >
-              {cta.label}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </div>
+      <section className="grid bg-footer text-[#fbf7f1] md:grid-cols-2">
+        <div className={`relative aspect-[4/3] overflow-hidden md:aspect-auto md:min-h-[600px] ${imageOrder}`}>
+          <Image src={image} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
         </div>
-      </div>
+        <div className={`flex flex-col items-start justify-center px-4 py-14 md:px-14 lg:px-20 ${textOrder}`}>
+          {eyebrow && <p className="mb-4 text-sm text-[#fbf7f1]/70">{eyebrow}</p>}
+          <h2 className="title-serif">{title}</h2>
+          {description && <p className="mt-5 max-w-md leading-relaxed text-[#fbf7f1]/80 text-pretty">{description}</p>}
+          <Link href={cta.href} className="mt-7 inline-flex h-12 items-center rounded-edge border border-[#fbf7f1]/60 px-7 text-sm font-medium transition-colors hover:bg-[#fbf7f1] hover:text-foreground">
+            {cta.label}
+          </Link>
+        </div>
+      </section>
     );
   }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-14">
-      <div className={`relative aspect-[4/5] md:aspect-[5/6] overflow-hidden rounded-3xl ${imageOrder} card-soft`}>
+      <div className={`relative aspect-[4/5] md:aspect-[5/6] overflow-hidden rounded-edge ${imageOrder}`}>
         <Image
           src={image}
           alt={typeof title === "string" ? title : "Banner"}
@@ -78,7 +57,6 @@ export function FullBanner({
       <div className={`space-y-5 ${textOrder}`}>
         {eyebrow && (
           <p className="eyebrow-accent flex items-center gap-3">
-            <span className="h-px w-8 bg-accent" />
             {eyebrow}
           </p>
         )}
@@ -90,7 +68,7 @@ export function FullBanner({
         )}
         <Link
           href={cta.href}
-          className="group inline-flex items-center gap-2 bg-foreground text-background px-7 h-12 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-all gold-button-glow"
+          className="group inline-flex items-center gap-2 bg-foreground text-background px-7 h-12 rounded-edge text-sm font-semibold hover:bg-accent transition-all"
         >
           {cta.label}
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -127,7 +105,7 @@ export function DualBanner({ banners }: DualBannerProps) {
         <Link
           key={i}
           href={b.cta.href}
-          className="group relative overflow-hidden rounded-3xl bg-secondary/60 aspect-[4/5] md:aspect-[3/4] card-soft card-hover"
+          className="group relative overflow-hidden rounded-edge bg-secondary/60 aspect-[4/5] md:aspect-[3/4]"
         >
           <Image
             src={b.image}
@@ -140,17 +118,17 @@ export function DualBanner({ banners }: DualBannerProps) {
           <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 text-background flex items-end justify-between gap-3">
             <div className="min-w-0">
               {b.eyebrow && (
-                <p className="text-[11px] uppercase tracking-[0.3em] text-accent font-semibold mb-2">
+                <p className="text-xs text-accent font-semibold mb-2">
                   {b.eyebrow}
                 </p>
               )}
-              <h3 className="font-serif text-2xl md:text-3xl text-balance leading-tight">
+              <h3 className="text-2xl md:text-3xl text-balance leading-tight">
                 {b.title}
               </h3>
               {b.description && (
                 <p className="text-sm opacity-85 mt-2 line-clamp-2 max-w-xs">{b.description}</p>
               )}
-              <p className="text-[11px] uppercase tracking-[0.3em] mt-4 font-semibold link-grow inline-block">
+              <p className="text-xs mt-4 font-semibold inline-block">
                 {b.cta.label}
               </p>
             </div>
@@ -173,13 +151,13 @@ export function PromoStrip({
   cta: { label: string; href: string };
 }) {
   return (
-    <section className="bg-foreground text-background rounded-2xl px-6 md:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-      <p className="font-serif text-lg md:text-xl text-balance text-center md:text-left">
+    <section className="bg-foreground text-background rounded-edge px-6 md:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p className="text-lg md:text-xl text-balance text-center md:text-left">
         {title}
       </p>
       <Link
         href={cta.href}
-        className="group inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 h-11 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-white hover:text-foreground transition-colors"
+        className="group inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 h-11 rounded-edge text-sm font-semibold hover:bg-white hover:text-foreground transition-colors"
       >
         {cta.label}
         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />

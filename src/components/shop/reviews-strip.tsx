@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shortName } from "@/lib/utils";
 import { Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { Reveal } from "@/components/motion/reveal";
@@ -33,33 +34,33 @@ export async function ReviewsStrip({
   if (reviews.length === 0) return null;
 
   return (
-    <section className="py-14 md:py-20">
-      <div className="max-w-7xl mx-auto px-4">
+    <section className="py-14 md:py-24">
+      <div className="container">
         {(title || subtitle) && (
-          <Reveal className="mb-10 text-center">
+          <Reveal className="mb-7 md:mb-10">
             {title && (
-              <h2 className="font-serif text-3xl md:text-4xl text-foreground">{title}</h2>
+              <h2 className="title-serif">{title}</h2>
             )}
             {subtitle && (
-              <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+              <p className="mt-3 text-muted-foreground">{subtitle}</p>
             )}
           </Reveal>
         )}
 
-        <Reveal className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" stagger={0.05}>
+        <Reveal className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" stagger={0.05}>
           {reviews.map((r) => (
             <article
               key={r.id}
-              className="bg-card border border-border/60 rounded-2xl p-5 flex flex-col gap-3 min-w-0 break-words"
+              className="border-t border-foreground/25 pt-6 flex flex-col gap-3 min-w-0 break-words"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center font-serif text-sm shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-sm shrink-0">
                     {r.customerName.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{r.customerName}</p>
-                    <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {r.createdAt.toLocaleDateString("en-PK", {
                         day: "numeric",
                         month: "short",
@@ -74,7 +75,7 @@ export async function ReviewsStrip({
                       key={i}
                       className={
                         i < r.rating
-                          ? "h-3.5 w-3.5 fill-accent text-accent"
+                          ? "h-3.5 w-3.5 fill-foreground text-foreground"
                           : "h-3.5 w-3.5 text-muted-foreground/30"
                       }
                     />
@@ -82,7 +83,7 @@ export async function ReviewsStrip({
                 </div>
               </div>
 
-              {r.title && <p className="font-serif text-lg leading-snug">{r.title}</p>}
+              {r.title && <p className="font-serif text-[1.375rem] font-medium leading-snug">{r.title}</p>}
 
               <p className="text-sm text-muted-foreground leading-relaxed flex-1">
                 {r.body}
@@ -91,9 +92,9 @@ export async function ReviewsStrip({
               {showProduct && (
                 <Link
                   href={`/products/${r.product.slug}`}
-                  className="text-xs text-accent hover:underline truncate"
+                  className="text-xs text-muted-foreground hover:underline truncate"
                 >
-                  {r.product.name}
+                  {shortName(r.product.name)}
                 </Link>
               )}
             </article>

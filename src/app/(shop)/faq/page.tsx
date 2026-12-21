@@ -89,8 +89,7 @@ export default async function FaqPage() {
         dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd(faqs)) }}
       />
       <Reveal className="text-center space-y-4 mb-14">
-        <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium">Help</p>
-        <h1 className="text-4xl md:text-6xl font-serif">Frequently asked questions</h1>
+        <h1 className="display-1">Frequently asked questions</h1>
         <p className="text-muted-foreground">
           Can&apos;t find what you&apos;re looking for?{" "}
           <Link href="/contact" className="underline underline-offset-4 hover:text-foreground">
@@ -104,11 +103,11 @@ export default async function FaqPage() {
         </p>
       </Reveal>
 
-      <Reveal className="space-y-3" stagger={0.05}>
+      <Reveal className="border-t border-border" stagger={0.05}>
         {faqs.map((f) => (
           <details
             key={f.q}
-            className="group bg-card border rounded-xl p-5 hover:border-accent/50 transition-colors"
+            className="group border-b border-border py-5"
           >
             <summary className="font-medium text-base flex items-center justify-between gap-4 list-none cursor-pointer">
               {f.q}
@@ -116,7 +115,7 @@ export default async function FaqPage() {
                 +
               </span>
             </summary>
-            <p className="text-sm text-muted-foreground leading-relaxed mt-3 pt-3 border-t">
+            <p className="text-sm text-muted-foreground leading-relaxed mt-3">
               {f.a}
             </p>
           </details>

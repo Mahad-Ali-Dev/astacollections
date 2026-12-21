@@ -27,7 +27,7 @@ export function LogoutButton() {
     <button
       onClick={logout}
       disabled={loading}
-      className="inline-flex items-center gap-2 px-6 h-11 rounded-full border border-border text-xs uppercase tracking-[0.2em] font-semibold hover:border-destructive hover:text-destructive transition-colors"
+      className="inline-flex items-center gap-2 px-6 h-11 rounded-edge border border-border text-sm font-semibold hover:border-destructive hover:text-destructive transition-colors"
     >
       {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
       Sign out

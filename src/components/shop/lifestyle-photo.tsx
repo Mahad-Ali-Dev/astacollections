@@ -16,7 +16,7 @@ export function LifestylePhoto({
   bleed?: boolean;
 }) {
   return (
-    <div className={cn("relative overflow-hidden bg-secondary", !bleed && "rounded-[1.5rem]", className)}>
+    <div className={cn("relative overflow-hidden bg-secondary", !bleed && "rounded-edge", className)}>
       <Image src={src} alt="" fill sizes={sizes} className={cn("object-cover", imageClassName)} />
     </div>
   );

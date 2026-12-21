@@ -1,80 +1,63 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-type Collection = {
-  name: string;
-  slug: string;
-  image: string;
-  productCount: number;
-};
-
-const FALLBACK = "https://images.unsplash.com/photo-1535632787350-4e68ef0ac584?w=1200&auto=format&fit=crop&q=85";
-
-const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
-
-/** Pairs shown large on desktop. The rest become the first chips there. */
-const DESKTOP_PAIRS = 4;
+type Collection = { name: string; slug: string; image: string; productCount: number };
 
 /**
- * Checkerboard of photo and colour-panel pairs. Names sit on the panels, so the
- * photos carry no shade.
- * Below lg: one pair per row, edge to edge, sides and colours alternating.
- * From lg: two pairs per row, photo 2/3 and slim panel 1/3, with Couple Rings
- * moving into the chips. Chips swipe in one row, and wrap from lg.
+ * Collections as a list of large names. On desktop the photo beside the list
+ * changes with the name under the pointer (or keyboard focus); on phones each
+ * row carries its own small photo.
  */
 export function CollectionGrid({ tiles, more }: { tiles: Collection[]; more: Collection[] }) {
-  const chip = (c: Collection, className = "") => (
-    <li key={c.slug} className={`shrink-0 snap-start ${className}`}>
-      <Link
-        href={`/category/${c.slug}`}
-        className="press inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-white px-3.5 text-xs transition-colors hover:border-accent hover:text-accent lg:text-sm"
-      >
-        {c.name}
-        <span className="tabular-nums text-muted-foreground">{c.productCount}</span>
-      </Link>
-    </li>
-  );
-
+  const [active, setActive] = useState(0);
   return (
     <>
-      <ul className="-mx-4 grid grid-cols-1 lg:mx-0 lg:grid-cols-2">
-        {tiles.map((c, i) => {
-          const phoneFlip = i % 2 === 1;
-          const desktopFlip = i === 1 || i === 2;
-          return (
-            <li key={c.slug} className={i >= DESKTOP_PAIRS ? "lg:hidden" : ""}>
-              <Link href={`/category/${c.slug}`} className="group grid grid-cols-2 lg:grid-cols-3">
-                <span
-                  className={`relative block aspect-[1/1.15] overflow-hidden bg-secondary md:aspect-[4/3] lg:col-span-2 lg:aspect-square ${
-                    phoneFlip ? "order-2" : "order-1"
-                  } ${desktopFlip ? "lg:order-2" : "lg:order-1"}`}
-                >
-                  <Image
-                    src={c.image || FALLBACK}
-                    alt=""
-                    fill
-                    sizes="(max-width:1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.04] motion-reduce:transition-none"
-                  />
-                </span>
-                <span
-                  className={`flex min-w-0 flex-col justify-end p-4 lg:p-5 xl:p-6 ${
-                    phoneFlip ? "order-1 bg-espresso text-[#f4e9dd]" : "order-2 bg-cream text-foreground"
-                  } ${desktopFlip ? "lg:order-1 lg:bg-espresso lg:text-[#f4e9dd]" : "lg:order-2 lg:bg-cream lg:text-foreground"}`}
-                >
-                  <span className="font-serif text-[1.7rem] leading-[1.08] xl:text-[2rem]">{c.name}</span>
-                  <span className="mt-2 text-xs tabular-nums tracking-[0.04em] opacity-80 lg:text-sm">{pieces(c.productCount)}</span>
+      <div className="lg:grid lg:grid-cols-[5fr_7fr] lg:items-stretch lg:gap-16">
+        <div className="relative hidden overflow-hidden bg-secondary lg:block">
+          {tiles.map((c, i) => (
+            <Image
+              key={c.slug}
+              src={c.image}
+              alt=""
+              fill
+              sizes="(max-width:1024px) 1px, 40vw"
+              className={cn("object-cover transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0")}
+            />
+          ))}
+        </div>
+        <ul className="border-t border-border">
+          {tiles.map((c, i) => (
+            <li key={c.slug} className="border-b border-border">
+              <Link
+                href={`/category/${c.slug}`}
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                className={cn("flex items-center justify-between gap-4 py-2.5 lg:py-4", i !== active && "lg:text-foreground/50")}
+              >
+                <span className="font-serif text-[2rem] font-medium leading-tight lg:text-[clamp(2.5rem,4vw,3.75rem)] lg:leading-[1.1]">{c.name}</span>
+                <span className="relative h-16 w-16 shrink-0 overflow-hidden bg-secondary lg:hidden">
+                  <Image src={c.image} alt="" fill sizes="64px" className="object-cover" />
                 </span>
               </Link>
             </li>
-          );
-        })}
-      </ul>
-
-      <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-4 lg:mx-0 lg:flex-wrap lg:gap-2.5 lg:overflow-visible lg:px-0 lg:pt-7">
-        {tiles.slice(DESKTOP_PAIRS).map((c) => chip(c, "hidden lg:block"))}
-        {more.map((c) => chip(c))}
-      </ul>
+          ))}
+        </ul>
+      </div>
+      {more.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-x-6 lg:justify-end" aria-label="More collections">
+          {more.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/category/${c.slug}`} className="inline-flex min-h-[40px] items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                {c.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

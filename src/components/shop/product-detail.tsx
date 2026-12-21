@@ -190,7 +190,6 @@ export function ProductDetail({
       Object.keys(selectedAttrs).length > 0 ? selectedAttrs : undefined
     );
     // AddToCart is tracked centrally in the cart store (useCart.add).
-    toast.success(`${qty} × ${product.name} added`);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1600);
     open();
@@ -299,7 +298,7 @@ export function ProductDetail({
                   </div>
                 ))}
               </div>
-              <GalleryBadges discount={discount} featured={product.isFeatured} />
+              <GalleryBadges featured={product.isFeatured} />
             </div>
             {hasMultiple && (
               <>
@@ -321,7 +320,7 @@ export function ProductDetail({
               <span />
             )}
             <div
-              className={`group relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-secondary/60 ${!hasMultiple ? "col-start-1 col-span-2" : ""}`}
+              className={`group relative aspect-[4/5] overflow-hidden rounded-edge bg-secondary/60 ${!hasMultiple ? "col-start-1 col-span-2" : ""}`}
               onMouseMove={(e) => {
                 if (currentMedia?.type !== "image") return;
                 const r = e.currentTarget.getBoundingClientRect();
@@ -358,7 +357,7 @@ export function ProductDetail({
               ) : (
                 <div className="flex h-full items-center justify-center text-muted-foreground">No image</div>
               )}
-              <GalleryBadges discount={discount} featured={product.isFeatured} />
+              <GalleryBadges featured={product.isFeatured} />
               {hasMultiple && (
                 <>
                   <button
@@ -380,7 +379,7 @@ export function ProductDetail({
                 </>
               )}
               {currentMedia?.type === "image" && (
-                <span className="pointer-events-none absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-medium shadow-sm transition-opacity group-hover:opacity-0">
+                <span className="pointer-events-none absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-edge bg-white/90 px-3 py-1.5 text-xs font-medium shadow-sm transition-opacity group-hover:opacity-0">
                   <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> Hover to zoom
                 </span>
               )}
@@ -394,10 +393,9 @@ export function ProductDetail({
             href={`/category/${product.category.slug}`}
             className="eyebrow-accent inline-flex items-center gap-2 hover:underline"
           >
-            <span className="h-px w-6 bg-accent" aria-hidden="true" />
             {categoryLabel ?? product.category.name}
           </Link>
-          <h1 className="mt-3 font-serif text-[2rem] leading-[1.08] tracking-tight text-balance md:text-[2.6rem]">
+          <h1 className="mt-3 text-[2.25rem] leading-[1.02] text-balance md:text-[3.25rem]">
             {product.name}
           </h1>
 
@@ -413,12 +411,12 @@ export function ProductDetail({
 
           {/* PRICE */}
           <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-            <span className="text-3xl font-semibold tabular-nums md:text-4xl">{formatPrice(effectivePrice)}</span>
+            <span className="text-2xl tabular-nums">{formatPrice(effectivePrice)}</span>
             {saving > 0 && (
               <>
-                <span className="text-lg tabular-nums text-muted-foreground line-through">{formatPrice(product.comparePrice)}</span>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-                  You save {formatPrice(saving)} ({discount}%)
+                <span className="text-base tabular-nums text-muted-foreground line-through">{formatPrice(product.comparePrice)}</span>
+                <span className="text-sm text-accent">
+                  You save {formatPrice(saving)}
                 </span>
               </>
             )}
@@ -435,12 +433,12 @@ export function ProductDetail({
             ) : effectiveStock < 5 ? (
               <>
                 <span className="h-2 w-2 rounded-full bg-amber-600" aria-hidden="true" />
-                <span className="font-medium text-amber-800">Only {effectiveStock} left in stock</span>
+                <span>Only {effectiveStock} left in stock</span>
               </>
             ) : (
               <>
                 <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
-                <span className="font-medium text-emerald-800">In stock, ready to ship</span>
+                <span>In stock, ready to ship</span>
               </>
             )}
           </p>
@@ -457,7 +455,7 @@ export function ProductDetail({
             {!outOfStock ? (
               <>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-14 shrink-0 items-center rounded-full border border-border bg-card">
+                  <div className="flex h-14 shrink-0 items-center rounded-edge border border-border bg-card">
                     <button
                       type="button"
                       onClick={() => setQty(Math.max(1, qty - 1))}
@@ -483,7 +481,7 @@ export function ProductDetail({
                     onClick={() => setWishlisted(!wishlisted)}
                     aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
                     aria-pressed={wishlisted}
-                    className="ml-auto flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border transition hover:border-accent"
+                    className="ml-auto flex h-14 w-14 shrink-0 items-center justify-center rounded-edge border border-border transition hover:border-foreground"
                   >
                     <Heart className={`h-5 w-5 transition-colors ${wishlisted ? "fill-accent text-accent" : ""}`} strokeWidth={1.6} />
                   </button>
@@ -491,7 +489,7 @@ export function ProductDetail({
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`press group flex h-14 w-full items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.2em] text-background transition-colors duration-300 gold-button-glow ${
+                  className={`press group flex h-14 w-full items-center justify-center gap-2 rounded-edge text-base font-medium text-background transition-colors ${
                     justAdded ? "bg-emerald-700" : "bg-foreground hover:bg-accent"
                   }`}
                   aria-live="polite"
@@ -512,20 +510,20 @@ export function ProductDetail({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-emerald-700/30 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800 transition-colors hover:bg-emerald-50"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-edge border border-foreground/30 text-sm font-medium transition-colors hover:border-foreground"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   Order on WhatsApp
                 </a>
               </>
             ) : (
-              <Button size="xl" disabled className="h-14 w-full rounded-full">
+              <Button size="xl" disabled className="h-14 w-full rounded-edge">
                 Sold out
               </Button>
             )}
 
             {/* Delivery estimate + compact trust row */}
-            <div className="rounded-2xl bg-secondary/60 p-4 text-sm">
+            <div className="border-y border-border py-5 text-sm">
               <p className="flex items-start gap-2.5">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>
@@ -537,7 +535,7 @@ export function ProductDetail({
                   </span>
                 </span>
               </p>
-              <ul className="mt-3 grid grid-cols-3 divide-x divide-border/80 border-t border-border/70 pt-3 text-center text-[11px] leading-tight">
+              <ul className="mt-3 grid grid-cols-3 divide-x divide-border/80 border-t border-border/70 pt-3 text-center text-xs leading-tight">
                 <li className="px-1">
                   <Package className="mx-auto mb-1 h-4 w-4 text-accent" aria-hidden="true" />
                   {codAdvance > 0 ? `COD (${formatPrice(codAdvance)} advance)` : "Cash on delivery"}
@@ -553,7 +551,14 @@ export function ProductDetail({
               </ul>
             </div>
 
-            {bundle && bundle.items.length >= 2 && <BundleSection bundle={bundle} currentProductId={product.id} />}
+            {bundle && bundle.items.length >= 2 && (
+              <BundleSection
+                bundle={bundle}
+                currentProductId={product.id}
+                currentSelection={selectedAttrs}
+                onCurrentSelectionChange={setSelectedAttrs}
+              />
+            )}
 
             {/* ACCORDIONS */}
             <div className="divide-y divide-border/70 border-y border-border/70">
@@ -573,7 +578,7 @@ export function ProductDetail({
                       <Link
                         key={tag}
                         href={`/products?q=${encodeURIComponent(tag)}`}
-                        className="rounded-full border border-border/70 px-3 py-1 text-xs transition-colors hover:border-accent hover:text-accent"
+                        className="rounded-edge border border-border/70 px-3 py-1 text-xs transition-colors hover:border-accent hover:text-accent"
                       >
                         {prettyTag(tag)}
                       </Link>
@@ -637,7 +642,7 @@ export function ProductDetail({
 
       {/* Sticky mobile CTA */}
       {!outOfStock && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-border/70 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-lg">
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-background border-t border-border/70 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-lg">
           <div className="flex-1 min-w-0">
             <p className="font-semibold tabular-nums">{formatPrice(effectivePrice * qty)}</p>
             <p className="text-xs text-muted-foreground line-clamp-1">{product.name}</p>
@@ -655,7 +660,7 @@ export function ProductDetail({
           </button>
           <button
             onClick={handleAdd}
-            className={`press text-background px-6 h-12 rounded-full text-xs uppercase tracking-[0.2em] font-semibold transition-colors duration-300 flex items-center gap-2 shrink-0 ${
+            className={`press text-background px-6 h-12 rounded-edge text-sm  font-semibold transition-colors duration-300 flex items-center gap-2 shrink-0 ${
               justAdded ? "bg-emerald-700" : "bg-foreground hover:bg-accent"
             }`}
           >
@@ -672,7 +677,7 @@ export function ProductDetail({
           onClick={() => setZoomOpen(false)}
         >
           <button
-            className="absolute top-4 right-4 bg-white/10 backdrop-blur p-2 rounded-full text-white hover:bg-white/20 z-10"
+            className="absolute top-4 right-4 bg-white/10 p-2 rounded-full text-white hover:bg-white/20 z-10"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -684,7 +689,7 @@ export function ProductDetail({
                   e.stopPropagation();
                   goImg(-1);
                 }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur p-3 rounded-full text-white hover:bg-white/20 z-10"
+                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 p-3 rounded-full text-white hover:bg-white/20 z-10"
                 aria-label="Previous"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -694,7 +699,7 @@ export function ProductDetail({
                   e.stopPropagation();
                   goImg(1);
                 }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur p-3 rounded-full text-white hover:bg-white/20 z-10"
+                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 p-3 rounded-full text-white hover:bg-white/20 z-10"
                 aria-label="Next"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -726,7 +731,7 @@ function Promise({
   sub: string;
 }) {
   return (
-    <div className="bg-secondary/40 border border-border/60 rounded-xl p-3.5 flex items-start gap-3">
+    <div className="bg-secondary/40 border border-border/60 rounded-edge p-3.5 flex items-start gap-3">
       <div className="bg-white rounded-full w-9 h-9 flex items-center justify-center text-accent shrink-0">
         <Icon className="h-4 w-4" strokeWidth={1.6} />
       </div>
@@ -751,17 +756,12 @@ type GalleryMedia =
   | { type: "video"; url: string; poster?: string | null }
   | { type: "image"; url: string; alt?: string | null };
 
-function GalleryBadges({ discount, featured }: { discount: number; featured: boolean }) {
-  if (discount <= 0 && !featured) return null;
+function GalleryBadges({ featured }: { featured: boolean }) {
+  if (!featured) return null;
   return (
     <div className="pointer-events-none absolute left-4 top-4 z-10 flex flex-col gap-1.5">
-      {discount > 0 && (
-        <span className="rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-accent shadow-sm">
-          −{discount}%
-        </span>
-      )}
       {featured && (
-        <span className="rounded-full bg-foreground px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-background">
+        <span className="rounded-edge bg-foreground px-3 py-1.5 text-xs font-semibold text-background">
           Bestseller
         </span>
       )}
@@ -789,7 +789,7 @@ function Thumbs({
           onClick={() => onPick(i)}
           aria-label={m.type === "video" ? "Show product video" : `Show photo ${i + 1}`}
           aria-current={active === i ? "true" : undefined}
-          className={`relative aspect-square shrink-0 overflow-hidden rounded-xl bg-secondary/60 transition ${
+          className={`relative aspect-square shrink-0 overflow-hidden rounded-edge bg-secondary/60 transition ${
             active === i ? "ring-2 ring-foreground ring-offset-2" : "opacity-70 hover:opacity-100"
           }`}
         >
@@ -817,7 +817,7 @@ function Thumbs({
 function Accordion({ title, children, defaultOpen }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   return (
     <details className="group py-1" open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold uppercase tracking-[0.16em]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-serif text-[1.375rem] font-medium">
         {title}
         <Plus className="h-4 w-4 shrink-0 transition-transform group-open:rotate-45" aria-hidden="true" />
       </summary>

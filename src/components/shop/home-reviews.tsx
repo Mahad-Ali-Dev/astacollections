@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
 import { BadgeCheck, ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, shortName } from "@/lib/utils";
 
 export type HomeReview = {
   id: string;
@@ -19,7 +19,7 @@ function Stars({ rating }: { rating: number }) {
   return (
     <span className="inline-flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} aria-hidden="true" className={cn("h-4 w-4", i <= rating ? "fill-amber-400 text-amber-400" : "fill-border text-border")} />
+        <Star key={i} aria-hidden="true" className={cn("h-4 w-4", i <= rating ? "fill-foreground text-foreground" : "fill-border text-border")} />
       ))}
     </span>
   );
@@ -39,15 +39,11 @@ export function HomeReviews({ reviews }: { reviews: HomeReview[] }) {
     if (el && card) el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: "smooth" });
   };
   return (
-    <section className="bg-espresso py-14 md:py-24">
+    <section className="border-t border-border py-14 md:py-24">
       <div className="container">
-        <div className="mb-8 flex items-end justify-between gap-4 md:mb-12">
+        <div className="mb-6 flex items-end justify-between gap-4 md:mb-8">
           <div>
-            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-rose-200">
-              <span className="h-px w-8 bg-rose-200" aria-hidden="true" />
-              Reviews
-            </p>
-            <h2 className="display-2 mt-3 text-background">What our customers say</h2>
+            <h2 className="title-serif">Customer reviews</h2>
           </div>
           {reviews.length > 3 && (
             <div className="hidden gap-2 md:flex">
@@ -67,10 +63,10 @@ export function HomeReviews({ reviews }: { reviews: HomeReview[] }) {
         >
           {reviews.map((r) => (
             <li key={r.id} className="flex w-[84vw] max-w-[360px] shrink-0 snap-start md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]">
-              <figure className="flex w-full flex-col rounded-[1.5rem] border border-border/70 bg-white p-6">
+              <figure className="flex w-full flex-col border-t border-foreground/25 pt-6">
                 <Stars rating={r.rating} />
-                <blockquote className="mt-4 flex-1 font-serif text-xl leading-snug text-pretty">&ldquo;{r.body}&rdquo;</blockquote>
-                <figcaption className="mt-5 border-t border-border/70 pt-4">
+                <blockquote className="mt-4 flex-1 font-serif text-[1.375rem] font-medium leading-[1.35] text-pretty">{r.body}</blockquote>
+                <figcaption className="mt-6">
                   <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
                     {r.name}
                     {r.verified && (
@@ -81,11 +77,11 @@ export function HomeReviews({ reviews }: { reviews: HomeReview[] }) {
                   </p>
                   {r.product && (
                     <Link href={`/products/${r.product.slug}`} className="group mt-3 flex min-h-[44px] items-center gap-3">
-                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-secondary">
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-edge bg-secondary">
                         {r.product.image && <Image src={r.product.image} alt="" fill sizes="48px" className="object-cover" />}
                       </span>
                       <span className="text-sm leading-snug text-muted-foreground transition-colors group-hover:text-accent">
-                        {r.product.name.trim()}
+                        {shortName(r.product.name)}
                       </span>
                     </Link>
                   )}

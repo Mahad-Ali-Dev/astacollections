@@ -69,18 +69,18 @@ export function CartPageClient({
   return (
     <>
       {/* Page banner */}
-      <section className="bg-gradient-to-br from-secondary via-background to-secondary/40 border-b">
-        <div className="container py-10 md:py-14">
+      <section className="bg-background border-b">
+        <div className="container py-8 text-center md:py-12">
           <Link
             href="/products"
-            className="text-xs uppercase tracking-[0.3em] text-accent font-medium inline-flex items-center gap-1 hover:gap-2 transition-all"
+            className="text-xs text-accent font-medium inline-flex items-center gap-1 hover:gap-2 transition-all"
           >
             <ArrowLeft className="h-3 w-3" />
             Continue Shopping
           </Link>
-          <h1 className="text-4xl md:text-6xl font-serif text-balance mt-3">Your Bag</h1>
+          <h1 className="display-1 mt-3">Your Bag</h1>
           <p className="text-muted-foreground mt-2">
-            {items.length} {items.length === 1 ? "piece" : "pieces"} ready for the next step.
+            {items.length} {items.length === 1 ? "piece" : "pieces"}
           </p>
         </div>
       </section>
@@ -88,23 +88,23 @@ export function CartPageClient({
       <div className="container py-8 md:py-12">
         {/* Free shipping bar */}
         {showFreeShipBar && (
-        <div className="bg-accent/5 border border-accent/30 rounded-xl p-4 mb-8 max-w-3xl">
+        <div className="border border-border rounded-edge p-4 mb-8 max-w-3xl">
           {remaining > 0 ? (
             <p className="text-sm flex items-center gap-2">
               <Truck className="h-4 w-4 text-accent" />
-              Add{" "}
-              <strong className="text-accent">{formatPrice(remaining)}</strong> more for{" "}
-              <strong>free shipping</strong>.
+              <span>
+                Add <strong>{formatPrice(remaining)}</strong> more for free delivery.
+              </span>
             </p>
           ) : (
             <p className="text-sm flex items-center gap-2 text-green-700">
               <Sparkles className="h-4 w-4" />
-              You&apos;ve unlocked <strong>free shipping!</strong>
+              Your order has free delivery.
             </p>
           )}
           <div className="mt-2 h-1.5 bg-accent/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-accent to-amber-500 transition-all duration-500"
+              className="h-full bg-foreground transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -115,7 +115,7 @@ export function CartPageClient({
           {/* ITEMS */}
           <div className="space-y-3">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {items.length} {items.length === 1 ? "Item" : "Items"}
               </p>
               <button
@@ -130,18 +130,18 @@ export function CartPageClient({
             {items.map((item) => (
               <article
                 key={item.key}
-                className="group flex gap-4 border rounded-xl p-4 bg-card hover:border-accent/40 transition-colors"
+                className="group flex gap-4 border-b border-border py-5 md:gap-6"
               >
                 <Link
                   href={`/products/${item.slug}`}
-                  className="relative w-24 h-24 md:w-28 md:h-28 rounded-lg bg-muted shrink-0 overflow-hidden"
+                  className="relative h-32 w-24 border border-border bg-muted md:h-40 md:w-32 shrink-0 overflow-hidden"
                 >
                   {item.image && (
                     <Image
                       src={item.image}
                       alt={item.name}
                       fill
-                      sizes="112px"
+                      sizes="128px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   )}
@@ -153,8 +153,7 @@ export function CartPageClient({
                   >
                     {item.name}
                   </Link>
-                  <p className="text-xs text-muted-foreground mt-0.5 font-mono">{item.sku}</p>
-                  {!isGiftPack(item.sku) && item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0 && (
+                                    {!isGiftPack(item.sku) && item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0 && (
                     <p className="text-xs text-muted-foreground mt-1">
                       {Object.entries(item.selectedAttributes).map(([k, v]) => `${k}: ${v}`).join(" · ")}
                     </p>
@@ -162,7 +161,7 @@ export function CartPageClient({
                   <p className="font-semibold mt-2 tabular-nums">{formatPrice(item.price)}</p>
 
                   <div className="flex items-center justify-between mt-3 gap-3 flex-wrap">
-                    <div className="flex items-center border rounded-lg bg-background">
+                    <div className="flex items-center border rounded-edge bg-background">
                       <button
                         onClick={() => setQty(item.key, item.quantity - 1)}
                         disabled={item.quantity <= 1}
@@ -209,9 +208,9 @@ export function CartPageClient({
           </div>
 
           {/* SUMMARY */}
-          <aside className="lg:sticky lg:top-24 h-fit space-y-4">
-            <div className="border rounded-xl p-6 bg-card space-y-4">
-              <h2 className="font-serif text-xl">Order Summary</h2>
+          <aside className="lg:sticky lg:top-32 h-fit space-y-4">
+            <div className="bg-secondary p-6 space-y-4 md:p-8">
+              <h2 className="text-3xl">Order Summary</h2>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">
@@ -256,8 +255,7 @@ export function CartPageClient({
               </p>
             </div>
 
-            <div className="border rounded-xl p-5 bg-card text-sm space-y-3">
-              <h3 className="font-semibold">Why shop with us</h3>
+            <div className="px-6 py-2 text-sm space-y-3 md:px-8">
               <div className="flex items-start gap-3">
                 <Truck className="h-4 w-4 text-accent shrink-0 mt-0.5" />
                 <p className="text-muted-foreground">{shipping.deliveryLine}</p>
@@ -279,10 +277,7 @@ export function CartPageClient({
           <section className="mt-20">
             <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-2">
-                  You might also love
-                </p>
-                <h2 className="text-2xl md:text-3xl font-serif">Complete the look</h2>
+                <h2 className="title-serif">You may also like</h2>
               </div>
             </div>
             <div className="product-grid">
@@ -301,21 +296,16 @@ function EmptyCart({ recommended }: { recommended: ProductCardData[] }) {
   return (
     <>
       <div className="container py-16 md:py-24 text-center max-w-xl">
-        <div className="mb-6 inline-flex p-6 bg-secondary rounded-full">
-          <ShoppingBag className="h-12 w-12 text-accent" />
-        </div>
-        <h1 className="text-3xl md:text-5xl font-serif text-balance mb-3">
-          Your bag is waiting
+        <h1 className="display-1 mb-3">
+          Your bag is empty
         </h1>
         <p className="text-muted-foreground mb-8 text-pretty">
-          Discover handpicked pieces designed to be worn for a lifetime — start with our
-          bestsellers below.
+          Have a look at our bestsellers below.
         </p>
         <div className="flex justify-center gap-3 flex-wrap">
           <Link href="/products">
             <Button variant="gold" size="lg">
-              <ShoppingBag className="h-4 w-4" />
-              Browse All Products
+              Shop all jewellery
             </Button>
           </Link>
           <Link href="/category/bestsellers">
@@ -327,10 +317,7 @@ function EmptyCart({ recommended }: { recommended: ProductCardData[] }) {
       {recommended.length > 0 && (
         <section className="container pb-20">
           <div className="text-center mb-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-2">
-              Bestsellers
-            </p>
-            <h2 className="text-3xl font-serif">Start with these</h2>
+            <h2 className="title-serif">Bestsellers</h2>
           </div>
           <div className="product-grid">
             {recommended.map((p) => (

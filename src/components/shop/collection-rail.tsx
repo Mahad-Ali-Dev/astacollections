@@ -13,8 +13,8 @@ export function CollectionRail({ collections, facts, policy }: { collections: Ra
   return (
     <section className="container pt-10 md:pt-16">
       <div className="mx-auto mb-8 max-w-3xl text-center md:mb-12">
-        <h1 className="font-serif text-3xl leading-tight tracking-tight text-balance md:text-5xl">
-          Stainless steel jewellery, <span className="italic font-light rose-gold-text">made to be worn</span> every day
+        <h1 className="text-3xl leading-tight tracking-tight text-balance md:text-5xl">
+          Stainless steel jewellery, <span>made to be worn</span> every day
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">{facts}</p>
       </div>
@@ -35,7 +35,7 @@ export function CollectionRail({ collections, facts, policy }: { collections: Ra
                     />
                   )}
                 </span>
-                <span className="font-serif text-lg leading-tight transition-colors group-hover:text-accent md:text-xl">{c.label}</span>
+                <span className="text-lg leading-tight transition-colors group-hover:text-accent md:text-xl">{c.label}</span>
               </Link>
             </li>
           ))}

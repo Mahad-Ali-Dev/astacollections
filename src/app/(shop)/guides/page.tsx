@@ -37,7 +37,6 @@ export default function GuidesIndexPage() {
         imageClassName="object-[50%_60%]"
       />
       <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
-        <p className="eyebrow-accent mb-3">Guides</p>
         <h1 className="display-2">Jewellery guides</h1>
         <p className="text-muted-foreground mt-4 text-pretty">
           Straight answers on caring for stainless steel jewellery, finding your ring size and
@@ -49,14 +48,14 @@ export default function GuidesIndexPage() {
           <li key={g.slug}>
             <Link
               href={`/guides/${g.slug}`}
-              className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 card-soft card-hover"
+              className="group flex h-full flex-col border-t border-foreground/25 pt-6 pb-4"
             >
               <span className="text-xs text-muted-foreground">{g.readMins} min read</span>
-              <h2 className="font-serif text-2xl mt-2 leading-snug group-hover:text-accent transition-colors">
+              <h2 className="mt-2 text-[1.75rem] leading-tight underline-offset-4 group-hover:underline">
                 {g.title}
               </h2>
               <p className="text-sm text-muted-foreground mt-3 leading-relaxed flex-1">{g.description}</p>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] font-semibold">
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold">
                 Read guide <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </Link>

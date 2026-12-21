@@ -23,12 +23,12 @@ export default async function CustomerLoginPage({
         <div className="inline-flex justify-center">
           <Logo variant="mark" size="lg" href={null} />
         </div>
-        <h1 className="font-serif text-3xl md:text-4xl mt-6">Welcome back</h1>
+        <h1 className="display-2 mt-6">Welcome back</h1>
         <p className="text-muted-foreground text-sm mt-2">
           Sign in to track orders, manage your details, and write reviews.
         </p>
       </div>
-      <div className="bg-white border border-border rounded-3xl p-7 md:p-9 card-soft">
+      <div className="border-y border-border py-8">
         <LoginForm redirect={sp.redirect ?? "/account"} />
       </div>
       <p className="text-center text-sm text-muted-foreground mt-6">

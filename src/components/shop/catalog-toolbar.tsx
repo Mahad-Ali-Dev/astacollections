@@ -138,7 +138,7 @@ export function CatalogToolbar({
             scroll={false}
             aria-pressed={current("inStock") === "1"}
             className={cn(
-              "inline-flex h-11 items-center rounded-full border px-4 text-sm transition-colors",
+              "inline-flex h-11 items-center rounded-edge border px-4 text-sm transition-colors",
               current("inStock") === "1" ? "border-foreground bg-foreground text-background" : "border-border hover:border-accent"
             )}
           >
@@ -160,7 +160,7 @@ export function CatalogToolbar({
         <button
           type="button"
           onClick={() => setSheet(true)}
-          className="press inline-flex h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium md:hidden"
+          className="press inline-flex h-11 items-center gap-2 rounded-edge border border-border px-4 text-sm font-medium md:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           Sort &amp; filter
@@ -181,7 +181,7 @@ export function CatalogToolbar({
               href={hrefWith(c.key, "")}
               scroll={false}
               aria-label={`Remove filter: ${c.label}`}
-              className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm transition-colors hover:bg-accent/10"
+              className="press inline-flex h-9 items-center gap-1.5 rounded-edge bg-secondary px-3 text-sm transition-colors hover:bg-accent/10"
             >
               {c.label}
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -197,10 +197,10 @@ export function CatalogToolbar({
       {sheet && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Sort and filter">
           <div className="absolute inset-0 bg-foreground/40 animate-in fade-in duration-200" onClick={() => setSheet(false)} aria-hidden />
-          <div className="absolute inset-x-0 bottom-0 max-h-[88svh] overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out">
+          <div className="absolute inset-x-0 bottom-0 max-h-[88svh] overflow-y-auto overscroll-contain bg-background px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
             <div className="mb-4 flex items-center justify-between">
-              <p className="font-serif text-2xl">Sort &amp; filter</p>
+              <p className="text-2xl">Sort &amp; filter</p>
               <button type="button" onClick={() => setSheet(false)} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full border border-border">
                 <X className="h-4 w-4" />
               </button>
@@ -226,7 +226,7 @@ export function CatalogToolbar({
                   scroll={false}
                   onClick={close}
                   aria-current={current("inStock") === "1" ? "true" : undefined}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-sm hover:bg-secondary"
+                  className="flex min-h-[44px] items-center justify-between rounded-edge px-3 text-sm hover:bg-secondary"
                 >
                   In stock only <span className="text-xs tabular-nums text-muted-foreground">{facets.inStock}</span>
                 </Link>
@@ -237,7 +237,7 @@ export function CatalogToolbar({
                 href={clearHref}
                 scroll={false}
                 onClick={close}
-                className="mt-6 flex h-12 items-center justify-center rounded-full border border-border text-xs font-semibold uppercase tracking-[0.18em]"
+                className="mt-6 flex h-12 items-center justify-center rounded-edge border border-border text-sm font-medium"
               >
                 Clear all
               </Link>
@@ -252,7 +252,7 @@ export function CatalogToolbar({
 function SheetGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-1.5 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{title}</h3>
+      <h3 className="mb-1.5 font-sans text-xs font-semibold text-muted-foreground">{title}</h3>
       {children}
     </section>
   );
@@ -284,7 +284,7 @@ function Dropdown({
         onClick={onToggle}
         aria-expanded={open}
         className={cn(
-          "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors",
+          "inline-flex h-11 items-center gap-1.5 rounded-edge border px-4 text-sm transition-colors",
           active ? "border-foreground bg-foreground text-background" : "border-border hover:border-accent"
         )}
       >
@@ -295,7 +295,7 @@ function Dropdown({
       {open && (
         <div
           className={cn(
-            "absolute top-full z-30 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-border/70 bg-white p-2 shadow-[0_24px_60px_-20px_rgba(40,20,15,0.25)] animate-in fade-in slide-in-from-top-1 duration-150",
+            "absolute top-full z-30 mt-2 max-h-[420px] overflow-y-auto rounded-edge border border-border bg-background p-2 animate-in fade-in slide-in-from-top-1 duration-150",
             wide ? "w-72" : "w-64",
             alignRight ? "right-0" : "left-0"
           )}
@@ -332,7 +332,7 @@ function OptionList({
               onClick={onPick}
               aria-current={on ? "true" : undefined}
               className={cn(
-                "flex min-h-[44px] items-center justify-between gap-3 rounded-xl px-3 text-sm transition-colors hover:bg-secondary",
+                "flex min-h-[44px] items-center justify-between gap-3 rounded-edge px-3 text-sm transition-colors hover:bg-secondary",
                 o.indent && "pl-7 text-foreground/80",
                 on && "bg-secondary font-medium"
               )}

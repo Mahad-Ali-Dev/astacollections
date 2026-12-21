@@ -12,6 +12,25 @@ export function formatPrice(value: number | null | undefined): string {
   return `${SYMBOL} ${Math.round(value).toLocaleString("en-PK")}`;
 }
 
+/**
+ * A product's name without the parts every piece shares ("Stainless Steel",
+ * "Adjustable", the store name), for cards. The product page, bag, order and
+ * search engines keep the full name.
+ */
+export function shortName(name: string): string {
+  const pearl = /^\s*mother of pearl rings:?\s+/i.test(name);
+  let s = name
+    .replace(/^\s*asta collections?:\s*/i, "")
+    .replace(/^\s*mother of pearl rings:?\s+/i, "")
+    .replace(/stainless steel/gi, " ")
+    .replace(/\badjustable\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/[\s.]+$/, "")
+    .trim();
+  if (pearl && !/\bring\b/i.test(s)) s += " Ring";
+  return s || name.trim();
+}
+
 export function formatDate(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleDateString("en-PK", {

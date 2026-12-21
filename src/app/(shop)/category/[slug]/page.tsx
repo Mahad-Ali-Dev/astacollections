@@ -7,8 +7,6 @@ import { Reveal } from "@/components/motion/reveal";
 import { SectionSlot } from "@/components/shop/section-slot";
 import { TrustLine } from "@/components/shop/trust-strip";
 import { CatalogToolbar } from "@/components/shop/catalog-toolbar";
-import { HeaderPhoto } from "@/components/shop/lifestyle-photo";
-import { LIFESTYLE } from "@/lib/lifestyle-images";
 import { applyCatalog, facetCounts } from "@/lib/product-facets";
 import { COLLECTION_COPY, fillRange } from "@/lib/collection-copy";
 import { guidesForCollections } from "@/lib/guides";
@@ -202,11 +200,10 @@ export default async function CategoryPage({
 
       {/* Short header, so products start high on the page. The intro copy lives
           in "About this collection" below the grid. */}
-      <section className="relative overflow-hidden border-b border-border/70 bg-secondary/40">
-        <HeaderPhoto src={LIFESTYLE.driedVase} />
+      <section className="border-b border-border">
         <div className="container relative py-5 md:py-7">
           <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+            <ol className="flex flex-wrap items-center justify-center gap-x-1.5 text-xs text-muted-foreground">
               {crumbs.map((c, i) => (
                 <li key={c.url} className="flex items-center gap-1.5">
                   {i > 0 && <span aria-hidden="true">/</span>}
@@ -221,19 +218,19 @@ export default async function CategoryPage({
               ))}
             </ol>
           </nav>
-          <h1 className="mt-2 font-serif text-3xl leading-tight text-balance md:text-5xl">{heading}</h1>
-          <div className="mt-2">
-            <TrustLine policy={policy} />
+          <h1 className="display-1 mt-5 text-center">{heading}</h1>
+          <div className="mt-4 flex justify-center text-center">
+            <TrustLine policy={policy} centered />
           </div>
 
           {/* Subcategory pills: one swipeable row on phones; wrapped from md. */}
           {subcategories.length > 0 && (
-            <div className="no-scrollbar -mx-4 mt-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+            <div className="no-scrollbar -mx-4 mt-6 flex snap-x scroll-px-4 gap-x-7 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
               {subcategories.map((sc) => (
                 <Link
                   key={sc.id}
                   href={`/category/${sc.slug}`}
-                  className="press inline-flex h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-border bg-white px-4 text-sm transition-colors hover:border-accent hover:text-accent"
+                  className="press inline-flex h-11 shrink-0 snap-start items-center whitespace-nowrap text-sm underline decoration-border underline-offset-[6px] hover:decoration-foreground"
                 >
                   {COLLECTION_COPY[sc.slug]?.h1 ?? sc.name.trim()}
                 </Link>
@@ -250,14 +247,14 @@ export default async function CategoryPage({
           </div>
         )}
         {products.length === 0 || shown.length === 0 ? (
-          <div className="rounded-[1.75rem] border border-dashed border-border bg-secondary/30 px-6 py-16 text-center">
-            <p className="font-serif text-2xl">{products.length === 0 ? "New pieces are on the way" : "Nothing matches those filters"}</p>
+          <div className="rounded-edge border border-dashed border-border bg-secondary/30 px-6 py-16 text-center">
+            <p className="text-2xl">{products.length === 0 ? "New pieces are on the way" : "Nothing matches those filters"}</p>
             <p className="mt-2 text-sm text-muted-foreground">
               {products.length === 0 ? "This collection is being restocked." : "Try removing a filter to see more pieces."}
             </p>
             <Link
               href={products.length === 0 ? "/products" : `/category/${category.slug}`}
-              className="press mt-6 inline-flex h-12 items-center rounded-full bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.18em] text-background"
+              className="press mt-6 inline-flex h-12 items-center rounded-edge bg-foreground px-6 text-sm font-semibold text-background"
             >
               {products.length === 0 ? "Shop all jewellery" : "Clear filters"}
             </Link>
@@ -296,19 +293,19 @@ export default async function CategoryPage({
         <section className="container pb-6">
           <div className="grid gap-10 md:grid-cols-2 md:gap-16 border-t pt-12">
             <div className="space-y-4 max-w-prose">
-              <h2 className="text-2xl md:text-3xl font-serif">About our {heading.toLowerCase()}</h2>
+              <h2 className="text-3xl md:text-4xl">About our {heading.toLowerCase()}</h2>
               {intro.map((t) => (
                 <p key={t} className="text-sm md:text-base text-muted-foreground leading-relaxed">{t}</p>
               ))}
               {siblings.length > 0 && (
                 <div className="pt-2">
-                  <p className="text-xs uppercase tracking-[0.2em] font-semibold mb-3">Related collections</p>
+                  <p className="text-xs font-semibold mb-3">Related collections</p>
                   <ul className="flex flex-wrap gap-2">
                     {siblings.map((sc) => (
                       <li key={sc.slug}>
                         <Link
                           href={`/category/${sc.slug}`}
-                          className="px-4 h-10 inline-flex items-center rounded-full border border-border text-sm hover:border-accent hover:text-accent transition-colors"
+                          className="px-4 h-10 inline-flex items-center rounded-edge border border-border text-sm hover:border-accent hover:text-accent transition-colors"
                         >
                           {COLLECTION_COPY[sc.slug]?.h1 ?? sc.name.trim()}
                         </Link>
@@ -319,7 +316,7 @@ export default async function CategoryPage({
               )}
               {guides.length > 0 && (
                 <div className="pt-2">
-                  <p className="text-xs uppercase tracking-[0.2em] font-semibold mb-3">Helpful guides</p>
+                  <p className="text-xs font-semibold mb-3">Helpful guides</p>
                   <ul className="space-y-2">
                     {guides.map((g) => (
                       <li key={g.slug}>
@@ -334,7 +331,7 @@ export default async function CategoryPage({
             </div>
             {faqs.length > 0 && (
               <div>
-                <h2 className="text-2xl md:text-3xl font-serif mb-4">Questions</h2>
+                <h2 className="text-3xl md:text-4xl mb-4">Questions</h2>
                 <div className="divide-y border-y">
                   {faqs.map((f) => (
                     <details key={f.q} className="group py-4">
@@ -354,14 +351,8 @@ export default async function CategoryPage({
 
       {/* BUNDLES */}
       {bundles.length > 0 && (
-        <section className="container py-16">
-          <Reveal className="text-center mb-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-              Bundle & Save
-            </p>
-            <h2 className="text-3xl md:text-4xl font-serif">Curated Bundles</h2>
-            <p className="text-muted-foreground mt-3">Hand-picked sets at a special price.</p>
-          </Reveal>
+        <section className="container py-14 md:py-24">
+          <h2 className="display-2 mb-6 md:mb-8">Bundles</h2>
           <Reveal>
             <BundleStrip bundles={bundles} />
           </Reveal>
@@ -370,16 +361,13 @@ export default async function CategoryPage({
 
       {/* FEATURED FROM OTHER CATEGORIES */}
       {featuredOther.length > 0 && (
-        <section className="container py-16 border-t">
+        <section className="container py-14 md:py-24 border-t">
           <Reveal className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-                Featured
-              </p>
-              <h2 className="text-3xl md:text-4xl font-serif">More to discover</h2>
+              <h2 className="display-2">More from the shop</h2>
             </div>
-            <Link href="/products" className="text-sm font-medium text-accent underline-grow hidden md:block">
-              View all →
+            <Link href="/products" className="text-sm underline underline-offset-4 hover:text-accent">
+              View all
             </Link>
           </Reveal>
           <Reveal className="product-grid" stagger={0.05}>
@@ -410,10 +398,7 @@ export default async function CategoryPage({
         <section className="container pb-20 pt-4">
           <Reveal className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-                Just In
-              </p>
-              <h2 className="text-3xl md:text-4xl font-serif">New Arrivals</h2>
+              <h2 className="display-2">New in</h2>
             </div>
           </Reveal>
           <Reveal className="product-grid" stagger={0.05}>

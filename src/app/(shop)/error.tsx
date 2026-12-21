@@ -19,7 +19,7 @@ export default function Error({
   return (
     <div className="container py-24 text-center max-w-md mx-auto">
       <AlertTriangle className="h-12 w-12 text-amber-600 mx-auto mb-4" />
-      <h1 className="text-3xl font-serif mb-2">Something went wrong</h1>
+      <h1 className="text-3xl mb-2">Something went wrong</h1>
       <p className="text-muted-foreground mb-8">
         We&apos;ve logged the error and will look into it. Please try again.
       </p>

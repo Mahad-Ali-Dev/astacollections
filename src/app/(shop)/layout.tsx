@@ -32,7 +32,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     topLevel: !c.parentId,
   }));
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="storefront min-h-screen flex flex-col">
       <Header
         // The amount in this admin text follows the free-delivery setting.
         announcementText={syncDeliveryAmount(settings.announcementText, Number(settings.freeShippingThreshold) || 0)}

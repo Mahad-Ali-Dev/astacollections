@@ -21,8 +21,7 @@ export default async function ShippingPage() {
   return (
     <section className="container py-16 md:py-24 max-w-3xl">
       <Reveal className="space-y-4 mb-12">
-        <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium">Information</p>
-        <h1 className="text-4xl md:text-6xl font-serif">Shipping & Returns</h1>
+        <h1 className="display-1">Shipping & Returns</h1>
       </Reveal>
 
       <Reveal className="space-y-8" stagger={0.08}>
@@ -90,7 +89,7 @@ export default async function ShippingPage() {
           <ul className="space-y-1.5 list-disc pl-5 text-muted-foreground">
             <li>Item must be unworn, in original packaging, in resaleable condition.</li>
             <li>Earrings cannot be returned for hygiene reasons (faulty items excepted).</li>
-            <li>Custom or final-sale items may not be eligible — see product page.</li>
+            <li>Custom or final-sale items may not be eligible. Check the product page.</li>
             <li>Refund issued via the original payment method within 5–7 business days.</li>
           </ul>
         </Block>
@@ -98,7 +97,7 @@ export default async function ShippingPage() {
         <Block icon={ShieldCheck} title="Faulty Items">
           <p>
             If a piece arrives damaged or faulty, contact us within 48 hours of delivery with photos
-            and we&apos;ll replace or refund it — at our cost. No friction.
+            and we&apos;ll replace or refund it at our cost.
           </p>
         </Block>
       </Reveal>
@@ -116,12 +115,10 @@ function Block({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-card border rounded-xl p-6 space-y-3">
+    <div className="border-t border-border pt-7 space-y-3">
       <div className="flex items-center gap-3">
-        <div className="p-2 rounded-full bg-accent/10 text-accent">
-          <Icon className="h-5 w-5" />
-        </div>
-        <h2 className="font-serif text-2xl">{title}</h2>
+        <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
+        <h2 className="text-3xl">{title}</h2>
       </div>
       <div className="space-y-3 text-sm leading-relaxed">{children}</div>
     </div>

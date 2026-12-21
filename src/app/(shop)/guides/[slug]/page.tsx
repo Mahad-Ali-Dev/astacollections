@@ -108,7 +108,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </nav>
 
         <header>
-          <h1 className="display-2">{guide.title}</h1>
+          <h1 className="text-[2.5rem] leading-[1.02] text-balance md:text-6xl">{guide.title}</h1>
           <p className="mt-3 text-xs text-muted-foreground">
             By {SITE.name} · Updated <time dateTime={guide.updated}>{formatDate(guide.updated)}</time> · {guide.readMins} min read
           </p>
@@ -124,15 +124,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         )}
 
         {/* The short answer first */}
-        <div className="mt-8 rounded-2xl border border-accent/30 bg-accent/5 p-5 md:p-6">
-          <p className="text-xs uppercase tracking-[0.2em] font-semibold text-accent mb-2">The short answer</p>
+        <div className="mt-8 rounded-edge border border-accent/30 bg-accent/5 p-5 md:p-6">
+          <p className="text-xs font-semibold text-accent mb-2">The short answer</p>
           <p className="leading-relaxed"><GuideText text={fill(guide.summary)} /></p>
         </div>
 
         <div className="mt-10 space-y-10">
           {guide.sections.map((s) => (
             <section key={s.heading} className="space-y-4">
-              <h2 className="text-2xl md:text-3xl font-serif">{s.heading}</h2>
+              <h2 className="text-3xl md:text-4xl">{s.heading}</h2>
               {s.blocks.map((b, i) => (
                 <Block key={i} block={b} fill={fill} />
               ))}
@@ -141,7 +141,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {guide.faqs.length > 0 && (
             <section>
-              <h2 className="text-2xl md:text-3xl font-serif mb-4">Questions</h2>
+              <h2 className="text-3xl md:text-4xl mb-4">Questions</h2>
               <div className="divide-y border-y">
                 {guide.faqs.map((f) => (
                   <details key={f.q} className="group py-4">
@@ -158,7 +158,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {guide.sources.length > 0 && (
             <section className="text-sm">
-              <h2 className="text-xs uppercase tracking-[0.2em] font-semibold mb-3">Sources</h2>
+              <h2 className="mb-3 font-sans text-xs font-semibold">Sources</h2>
               <ul className="space-y-1.5 text-muted-foreground">
                 {guide.sources.map((src) => (
                   <li key={src.url}>
@@ -175,7 +175,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
       {products.length > 0 && (
         <section className="mt-16 md:mt-20">
-          <h2 className="text-2xl md:text-3xl font-serif text-center mb-8">{guide.shop.heading}</h2>
+          <h2 className="text-3xl md:text-4xl text-center mb-8">{guide.shop.heading}</h2>
           <div className="product-grid">
             {products.map((p) => (
               <ProductCard
@@ -202,11 +202,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       )}
 
       <section className="mt-16 max-w-5xl mx-auto border-t pt-10">
-        <h2 className="text-xl font-serif mb-5">More guides</h2>
+        <h2 className="text-3xl mb-5">More guides</h2>
         <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {others.map((g) => (
             <li key={g.slug}>
-              <Link href={`/guides/${g.slug}`} className="block rounded-xl border p-4 h-full hover:border-accent transition-colors">
+              <Link href={`/guides/${g.slug}`} className="block rounded-edge border p-4 h-full hover:border-accent transition-colors">
                 <span className="font-medium leading-snug">{g.title}</span>
                 <span className="block text-xs text-muted-foreground mt-1">{g.readMins} min read</span>
               </Link>
@@ -234,7 +234,7 @@ function Block({ block, fill }: { block: GuideBlock; fill: (t: string) => string
   }
   const { head, rows, caption } = block.table;
   return (
-    <div className="overflow-x-auto rounded-xl border">
+    <div className="overflow-x-auto rounded-edge border">
       <table className="w-full text-sm">
         {caption && <caption className="caption-bottom p-3 text-xs text-muted-foreground text-left">{caption}</caption>}
         <thead className="bg-secondary/60">

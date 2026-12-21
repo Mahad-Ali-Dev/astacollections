@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import { computeBundlePricing } from "@/lib/bundles";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, shortName } from "@/lib/utils";
 
 type BundleListItem = {
   id: string;
@@ -26,71 +25,18 @@ type BundleListItem = {
   }[];
 };
 
-const Photo = ({ src, className = "" }: { src?: string; className?: string }) => (
-  <span className={`relative block overflow-hidden rounded-xl bg-white ${className}`}>
-    {src && (
-      <Image
-        src={src}
-        alt=""
-        fill
-        sizes="(max-width:768px) 42vw, 16vw"
-        className="object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-[1.04] motion-reduce:transition-none"
-      />
-    )}
+const Photo = ({ src, sizes, className = "" }: { src?: string; sizes: string; className?: string }) => (
+  <span className={`relative block overflow-hidden bg-secondary ${className}`}>
+    {src && <Image src={src} alt="" fill sizes={sizes} className="object-cover" />}
   </span>
 );
 
-/**
- * Photos arranged by how many pieces the bundle has, always near-square crops:
- * 2 = side by side, 3 = one large + two stacked, 4+ = 2 x 2 (the last tile says
- * how many more). The frame is the same 5:4 for every card so rows line up.
- */
-function BundlePhotos({ urls }: { urls: (string | undefined)[] }) {
-  const n = urls.length;
-  const frame = "aspect-[5/4] gap-1.5 bg-secondary/50 p-1.5";
-  if (n <= 1) {
-    return (
-      <span className={`grid ${frame}`}>
-        <Photo src={urls[0]} />
-      </span>
-    );
-  }
-  if (n === 2) {
-    return (
-      <span className={`grid grid-cols-2 items-center ${frame}`}>
-        <Photo src={urls[0]} className="aspect-[4/5]" />
-        <Photo src={urls[1]} className="aspect-[4/5]" />
-      </span>
-    );
-  }
-  if (n === 3) {
-    return (
-      <span className={`grid grid-cols-[2fr_1fr] grid-rows-2 ${frame}`}>
-        <Photo src={urls[0]} className="row-span-2" />
-        <Photo src={urls[1]} />
-        <Photo src={urls[2]} />
-      </span>
-    );
-  }
-  return (
-    <span className={`grid grid-cols-2 grid-rows-2 ${frame}`}>
-      {urls.slice(0, 4).map((u, i) => (
-        <span key={i} className="relative">
-          <Photo src={u} className="h-full" />
-          {i === 3 && n > 4 && (
-            <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-foreground/50 text-sm font-semibold text-background">
-              +{n - 4} more
-            </span>
-          )}
-        </span>
-      ))}
-    </span>
-  );
-}
+const COLS: Record<number, string> = { 1: "md:grid-cols-2", 2: "md:grid-cols-2" };
 
+/** One large photo leads each bundle; the other pieces sit beside the price as small photos. */
 export function BundleStrip({ bundles }: { bundles: BundleListItem[] }) {
   return (
-    <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
+    <ul className={`no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:gap-6 md:overflow-visible md:px-0 md:pb-0 ${COLS[bundles.length] ?? "md:grid-cols-2 lg:grid-cols-3"}`}>
       {bundles.map((b) => {
         const pricing = computeBundlePricing({
           discountType: b.discountType,
@@ -102,46 +48,38 @@ export function BundleStrip({ bundles }: { bundles: BundleListItem[] }) {
           })),
         });
         const soldOut = b.items.some((i) => i.product.stock < i.quantity || !i.product.isActive);
-        const pieces = b.items.reduce((n, i) => n + i.quantity, 0);
         const linkSlug = b.items[0]?.product.slug;
         return (
           <li key={b.id} className="flex w-[84vw] max-w-[380px] shrink-0 snap-start md:w-auto md:max-w-none">
             <Link
               href={linkSlug ? `/products/${linkSlug}` : "/products"}
-              className="press group flex w-full flex-col overflow-hidden rounded-[1.5rem] border border-border/70 bg-white transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgba(60,30,20,0.35)]"
+              className="press group flex w-full flex-col bg-background"
             >
-              <BundlePhotos urls={b.items.map((i) => i.product.images[0]?.url)} />
+              <span className="block border border-border p-1.5 transition-colors group-hover:border-foreground/40 md:p-2.5">
+                <Photo src={b.items[0]?.product.images[0]?.url} sizes="(max-width:768px) 84vw, 50vw" className={bundles.length < 3 ? "aspect-[4/3]" : "aspect-[5/4]"} />
+              </span>
 
-              <span className="flex flex-1 flex-col p-5 md:p-6">
-                <span className="text-xs font-medium text-muted-foreground">{pieces} pieces</span>
-                <span className="mt-1 font-serif text-2xl leading-tight transition-colors group-hover:text-accent">{b.name}</span>
-
-                <span className="mt-3 block space-y-1.5 text-sm leading-snug text-foreground/80">
-                  {b.items.map((i) => (
-                    <span key={i.productId} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" />
-                      <span>
-                        {i.product.name.trim()}
-                        {i.quantity > 1 && <span className="text-muted-foreground"> × {i.quantity}</span>}
-                      </span>
-                    </span>
-                  ))}
-                </span>
-
-                <span className="mt-auto block pt-5">
-                  <span className="flex flex-wrap items-baseline gap-x-2 border-t border-border/70 pt-4">
-                    <span className="text-xl font-semibold tabular-nums">{formatPrice(pricing.final)}</span>
+              <span className="flex flex-1 items-start justify-between gap-5 pt-4">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-serif text-[1.625rem] font-medium leading-tight underline-offset-4 group-hover:underline">{b.name}</span>
+                  <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
+                    {b.items.map((i) => shortName(i.product.name) + (i.quantity > 1 ? ` × ${i.quantity}` : "")).join(", ")}
+                  </span>
+                  <span className="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm md:text-[15px]">
+                    <span className="tabular-nums">{formatPrice(pricing.final)}</span>
                     {pricing.discount > 0 && (
-                      <>
-                        <span className="text-sm tabular-nums text-muted-foreground line-through">{formatPrice(pricing.original)}</span>
-                        <span className="text-sm font-medium text-emerald-800">You save {formatPrice(pricing.discount)}</span>
-                      </>
+                      <span className="text-muted-foreground">Save {formatPrice(pricing.discount)} together</span>
                     )}
                   </span>
-                  <span className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full border border-foreground text-xs font-semibold uppercase tracking-[0.18em] transition-colors group-hover:bg-foreground group-hover:text-background">
-                    {soldOut ? "Currently unavailable" : "View bundle"}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </span>
+                  {soldOut && <span className="mt-1 block text-sm text-muted-foreground">Currently unavailable</span>}
+                </span>
+                <span className="flex shrink-0 gap-1.5">
+                  {b.items.slice(1, 3).map((i) => (
+                    <Photo key={i.productId} src={i.product.images[0]?.url} sizes="64px" className="h-14 w-14 md:h-16 md:w-16" />
+                  ))}
+                  {b.items.length > 3 && (
+                    <span className="flex h-14 w-8 items-center justify-center text-sm text-muted-foreground md:h-16">+{b.items.length - 3}</span>
+                  )}
                 </span>
               </span>
             </Link>

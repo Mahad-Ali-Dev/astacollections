@@ -2,8 +2,6 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/shop/product-card";
 import { CatalogToolbar } from "@/components/shop/catalog-toolbar";
-import { HeaderPhoto } from "@/components/shop/lifestyle-photo";
-import { LIFESTYLE } from "@/lib/lifestyle-images";
 import { applyCatalog, facetCounts } from "@/lib/product-facets";
 import { COLLECTION_COPY } from "@/lib/collection-copy";
 import { BundleStrip } from "@/components/shop/bundle-strip";
@@ -146,10 +144,9 @@ export default async function ProductsPage({
   return (
     <div>
       {/* Short header, so products start high on the page */}
-      <section className="relative overflow-hidden border-b border-border/70 bg-secondary/40">
-        <HeaderPhoto src={LIFESTYLE.driedStems} />
-        <div className="container relative py-6 md:py-8">
-          <h1 className="font-serif text-3xl leading-tight text-balance md:text-5xl">
+      <section className="border-b border-border">
+        <div className="container relative py-10 text-center md:py-14">
+          <h1 className="display-1">
             {q ? (
               <>
                 Results for <span className="italic">&ldquo;{q}&rdquo;</span>
@@ -158,8 +155,8 @@ export default async function ProductsPage({
               heading
             )}
           </h1>
-          <div className="mt-2">
-            <TrustLine policy={policy} />
+          <div className="mt-4 flex justify-center">
+            <TrustLine policy={policy} centered />
           </div>
         </div>
       </section>
@@ -202,16 +199,8 @@ export default async function ProductsPage({
 
       {/* BUNDLES */}
       {bundles.length > 0 && (
-        <section className="container py-12 border-t">
-          <Reveal className="text-center mb-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-              Bundle & Save
-            </p>
-            <h2 className="text-3xl md:text-4xl font-serif">Curated Bundles</h2>
-            <p className="text-muted-foreground mt-3">
-              Hand-picked sets at a special price.
-            </p>
-          </Reveal>
+        <section className="container py-14 md:py-24 border-t">
+          <h2 className="display-2 mb-6 md:mb-8">Bundles</h2>
           <Reveal>
             <BundleStrip bundles={bundles} />
           </Reveal>
@@ -223,10 +212,7 @@ export default async function ProductsPage({
         <section className="container pb-20 pt-4">
           <Reveal className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-accent font-medium mb-3">
-                Just In
-              </p>
-              <h2 className="text-3xl md:text-4xl font-serif">New Arrivals</h2>
+              <h2 className="display-2">New in</h2>
             </div>
           </Reveal>
           <Reveal className="product-grid" stagger={0.05}>
@@ -261,9 +247,8 @@ export default async function ProductsPage({
 
 function EmptyState() {
   return (
-    <div className="text-center py-20 border-2 border-dashed rounded-2xl">
-      <div className="text-6xl font-serif italic gold-text mb-3">∅</div>
-      <h3 className="text-xl font-serif mb-2">No matches</h3>
+    <div className="text-center py-20 border border-border">
+      <h3 className="text-xl mb-2">No matches</h3>
       <p className="text-sm text-muted-foreground mb-6 max-w-sm mx-auto">
         We couldn&apos;t find any pieces matching your filters. Try widening your search.
       </p>

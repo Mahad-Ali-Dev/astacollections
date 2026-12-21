@@ -108,10 +108,10 @@ export function SearchOverlay({
   const term = q.trim();
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 backdrop-blur-md animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Search">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Search">
       <div className="container max-w-3xl pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 md:py-10">
         <div className="mb-5 flex items-center justify-between md:mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Search</p>
+          <p className="text-xs font-semibold text-muted-foreground">Search</p>
           <button
             type="button"
             onClick={onClose}
@@ -131,13 +131,13 @@ export function SearchOverlay({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             aria-label="Search jewellery"
-            className="h-14 w-full rounded-full border-2 border-border bg-card pl-12 pr-16 [&::-webkit-search-cancel-button]:appearance-none text-base transition-colors focus:border-accent focus:outline-none md:h-16 md:pr-36 md:text-lg"
+            className="h-14 w-full rounded-edge border-2 border-border bg-card pl-12 pr-16 [&::-webkit-search-cancel-button]:appearance-none text-base transition-colors focus:border-accent focus:outline-none md:h-16 md:pr-36 md:text-lg"
             autoFocus
           />
           <button
             type="submit"
             aria-label="Search"
-            className="press absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-colors hover:bg-accent md:h-12 md:w-auto md:px-5"
+            className="press absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center gap-2 rounded-edge bg-foreground text-sm font-medium text-background transition-colors hover:bg-accent md:h-12 md:w-auto md:px-5"
           >
             <span className="hidden md:inline">Search</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -150,7 +150,7 @@ export function SearchOverlay({
               <ul className="space-y-3">
                 {[0, 1, 2].map((i) => (
                   <li key={i} className="flex items-center gap-4">
-                    <span className="h-16 w-16 shrink-0 rounded-xl shimmer" />
+                    <span className="h-16 w-16 shrink-0 rounded-edge shimmer" />
                     <span className="h-4 flex-1 rounded shimmer" />
                   </li>
                 ))}
@@ -161,11 +161,11 @@ export function SearchOverlay({
               </p>
             ) : (
               <>
-                <ul className="divide-y divide-border/70 rounded-2xl border border-border/70 bg-card">
+                <ul className="divide-y divide-border/70 rounded-edge border border-border/70 bg-card">
                   {results.map((r) => (
                     <li key={r.slug}>
                       <Link href={`/products/${r.slug}`} onClick={onClose} className="press flex items-center gap-4 p-3 transition-colors hover:bg-secondary/50">
-                        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-secondary">
+                        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-edge bg-secondary">
                           {r.image && <Image src={r.image} alt="" fill sizes="64px" className="object-cover" />}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ export function SearchOverlay({
                 <button
                   type="button"
                   onClick={submit as unknown as () => void}
-                  className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border text-xs font-semibold uppercase tracking-[0.18em] transition-colors hover:border-accent hover:text-accent"
+                  className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-edge border border-border text-sm font-medium transition-colors hover:border-accent hover:text-accent"
                 >
                   See all results for &ldquo;{term}&rdquo; <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -195,7 +195,7 @@ export function SearchOverlay({
         ) : (
           <div className="mt-8 space-y-8">
             <div>
-              <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                 <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
                 Popular searches
               </p>
@@ -205,7 +205,7 @@ export function SearchOverlay({
                     key={t}
                     type="button"
                     onClick={() => setQ(t)}
-                    className="press h-11 rounded-full border bg-secondary px-4 text-sm font-medium capitalize transition-colors hover:bg-accent hover:text-accent-foreground"
+                    className="press h-11 rounded-edge border bg-secondary px-4 text-sm font-medium capitalize transition-colors hover:bg-accent hover:text-accent-foreground"
                   >
                     {t}
                   </button>
@@ -214,14 +214,14 @@ export function SearchOverlay({
             </div>
 
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Shop by collection</p>
+              <p className="mb-3 text-xs font-semibold text-muted-foreground">Shop by collection</p>
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {QUICK_LINKS.map((l) => (
                   <Link
                     key={l.href}
                     href={l.href}
                     onClick={onClose}
-                    className="press group flex min-h-[56px] items-center justify-between rounded-xl border bg-card p-4 text-sm font-medium transition hover:border-accent hover:shadow-sm"
+                    className="press group flex min-h-[56px] items-center justify-between rounded-edge border bg-card p-4 text-sm font-medium transition hover:border-accent hover:shadow-sm"
                   >
                     {l.label}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

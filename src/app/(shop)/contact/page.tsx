@@ -30,8 +30,7 @@ export default async function ContactPage() {
   return (
     <section className="container py-12 md:py-20 max-w-5xl">
       <Reveal className="text-center space-y-4 mb-10 md:mb-14">
-        <p className="eyebrow-accent">Get in touch</p>
-        <h1 className="display-2">We&apos;d love to hear from you</h1>
+        <h1 className="display-2">Contact us</h1>
         <p className="text-muted-foreground max-w-md mx-auto text-pretty">
           Questions about an order? Looking for something specific? We usually reply within a few
           hours during business days.
@@ -72,7 +71,7 @@ export default async function ContactPage() {
 
       {/* Socials */}
       <Reveal className="mt-12 md:mt-16 text-center">
-        <p className="eyebrow-accent mb-4">Follow our journey</p>
+        <p className="eyebrow-accent mb-4">Follow us</p>
         <div className="flex justify-center gap-2.5 flex-wrap">
           <SocialIcon
             href={SOCIAL.instagram}
@@ -99,21 +98,21 @@ export default async function ContactPage() {
       </Reveal>
 
       {/* Quick FAQ link */}
-      <Reveal className="mt-12 md:mt-16 text-center bg-secondary/40 border border-border rounded-2xl md:rounded-3xl p-8 md:p-10 max-w-2xl mx-auto">
-        <h2 className="font-serif text-xl md:text-2xl mb-2">Have a question about an order?</h2>
+      <Reveal className="mt-12 md:mt-16 text-center bg-secondary/40 border border-border rounded-edge md:rounded-edge p-8 md:p-10 max-w-2xl mx-auto">
+        <h2 className="text-3xl mb-2">Have a question about an order?</h2>
         <p className="text-sm text-muted-foreground mb-5 max-w-md mx-auto">
-          Track an order, browse our FAQ, or message us on WhatsApp — we&apos;re here to help.
+          Track an order, browse our FAQ, or message us on WhatsApp.
         </p>
         <div className="flex flex-wrap gap-2 justify-center">
           <a
             href="/track-order"
-            className="bg-foreground text-background px-6 h-11 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-accent transition-colors inline-flex items-center"
+            className="bg-foreground text-background px-6 h-11 rounded-edge text-sm font-semibold hover:bg-accent transition-colors inline-flex items-center"
           >
             Track Order
           </a>
           <a
             href="/faq"
-            className="border border-border px-6 h-11 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:border-accent hover:text-accent transition-colors inline-flex items-center"
+            className="border border-border px-6 h-11 rounded-edge text-sm font-semibold hover:border-accent hover:text-accent transition-colors inline-flex items-center"
           >
             Browse FAQ
           </a>
@@ -121,7 +120,7 @@ export default async function ContactPage() {
             href={SOCIAL.whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-green-600 text-white px-6 h-11 rounded-full text-xs uppercase tracking-[0.2em] font-semibold hover:bg-green-700 transition-colors inline-flex items-center gap-1.5"
+            className="border border-border px-6 h-11 rounded-edge text-sm font-semibold hover:border-accent hover:text-accent transition-colors inline-flex items-center gap-1.5"
           >
             <WhatsAppIcon className="h-4 w-4" />
             WhatsApp
@@ -151,8 +150,8 @@ function ContactCard({
 }) {
   const Inner = (
     <div
-      className={`group bg-white border rounded-2xl p-5 md:p-6 transition-all space-y-2 ${
-        href ? "hover:border-accent hover:shadow-lg hover:shadow-accent/5 hover:-translate-y-0.5" : ""
+      className={`group bg-background border p-5 md:p-6 transition-all space-y-2 ${
+        href ? "hover:border-accent " : ""
       } ${accent === "green" ? "hover:border-green-500 hover:shadow-green-500/10" : ""}`}
     >
       <div
@@ -164,7 +163,7 @@ function ContactCard({
       >
         <Icon className="h-5 w-5" />
       </div>
-      <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-medium">{title}</p>
+      <p className="text-xs text-muted-foreground font-medium">{title}</p>
       <p className="font-medium text-base break-all">{value}</p>
       <p className="text-xs text-muted-foreground">{sub}</p>
     </div>
@@ -199,7 +198,7 @@ function SocialIcon({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="group flex items-center gap-2.5 bg-white border border-border rounded-full pl-3 pr-4 h-10 hover:border-accent hover:shadow-sm transition-all"
+      className="group flex items-center gap-2.5 border border-border pl-3 pr-4 h-10 hover:border-accent hover:shadow-sm transition-all"
     >
       <span className="w-7 h-7 rounded-full bg-secondary text-foreground flex items-center justify-center group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
         {children}

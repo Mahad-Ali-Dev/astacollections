@@ -43,7 +43,7 @@ export default async function OrderSuccessPage({
       />
       <div className="text-center mb-8">
         <CheckCircle2 className="h-16 w-16 text-green-600 mx-auto mb-4" />
-        <h1 className="text-3xl md:text-4xl font-serif">Thank you for your order!</h1>
+        <h1 className="display-2">Thank you for your order</h1>
         <p className="text-muted-foreground mt-2">
           {order.customerEmail ? (
             <>A confirmation has been sent to <strong>{order.customerEmail}</strong>.</>
@@ -59,7 +59,7 @@ export default async function OrderSuccessPage({
         </p>
       </div>
 
-      <div className="border rounded-lg bg-card p-6 space-y-6">
+      <div className="border rounded-edge bg-card p-6 space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <p className="text-xs text-muted-foreground">Placed on</p>
@@ -89,7 +89,7 @@ export default async function OrderSuccessPage({
               <div className="flex-1">
                 <p className="text-sm font-medium">{i.name}</p>
                 {i.selectedAttributes && typeof i.selectedAttributes === "object" && Object.keys(i.selectedAttributes as Record<string, string>).length > 0 && (
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {Object.entries(i.selectedAttributes as Record<string, string>).map(([k, v]) => `${k}: ${v}`).join(" · ")}
                   </p>
                 )}
@@ -184,12 +184,12 @@ export default async function OrderSuccessPage({
         </Link>
       </div>
 
-      <div className="mt-10 bg-secondary/50 border border-border rounded-2xl p-6 text-center max-w-xl mx-auto">
+      <div className="mt-10 bg-secondary/50 border border-border rounded-edge p-6 text-center max-w-xl mx-auto">
         <p className="text-sm text-muted-foreground">
           {order.customerEmail ? (
             <>
               We&apos;ve sent a confirmation email to <strong className="text-foreground">{order.customerEmail}</strong> with your order details.
-              When your order ships you&apos;ll receive a second email with the tracking number — or you can check status anytime at <Link href="/track-order" className="text-accent hover:underline">/track-order</Link>.
+              When your order ships you&apos;ll receive a second email with the tracking number. You can also check the status any time at <Link href="/track-order" className="text-accent hover:underline">/track-order</Link>.
             </>
           ) : (
             <>
