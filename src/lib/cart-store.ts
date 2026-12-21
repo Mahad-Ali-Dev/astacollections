@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { track } from "@/lib/fbpixel";
 import { GIFT_MESSAGE_KEY } from "@/lib/gift-pack";
+import { findBundleSavings, totalBundleSaving, type BundleRule, type BundleSaving } from "@/lib/bundles";
 
 export type SelectedAttributes = Record<string, string>; // { "Ring Size": "7", "Color": "Gold" }
 
@@ -37,11 +38,15 @@ export function makeCartKey(productId: string, selection?: SelectedAttributes): 
 export type CartRevalidation = {
   priceChanged: boolean;
   qtyAdjusted: boolean;
+  /** The bundle saving moved (e.g. the admin changed or ended a bundle). */
+  bundleChanged: boolean;
   removed: string[]; // names of lines dropped (sold out / no longer available)
 };
 
 type CartState = {
   items: CartItem[];
+  /** Live bundle offers touching this bag, refreshed by revalidate(). */
+  bundles: BundleRule[];
   isOpen: boolean;
   add: (item: Omit<CartItem, "quantity" | "key">, qty?: number, selection?: SelectedAttributes) => void;
   /** Add one gift pack without opening the drawer (it's ticked from inside the bag). */
@@ -56,6 +61,10 @@ type CartState = {
   toggle: () => void;
   count: () => number;
   subtotal: () => number;
+  /** Remember an offer as its bundle is added, so the saving shows at once. */
+  rememberBundle: (rule: BundleRule) => void;
+  /** Bundles complete in the bag, with what each one saves. */
+  bundleSavings: () => BundleSaving[];
   /**
    * Reconcile persisted cart lines against live product data (price, stock,
    * availability). Returns what changed, or null if the check couldn't run
@@ -68,6 +77,7 @@ export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      bundles: [],
       isOpen: false,
       add: (item, qty = 1, selection) => {
         const key = makeCartKey(item.id, selection);
@@ -124,12 +134,19 @@ export const useCart = create<CartState>()(
       toggle: () => set({ isOpen: !get().isOpen }),
       count: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
       subtotal: () => get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+      rememberBundle: (rule) =>
+        set({ bundles: [...get().bundles.filter((b) => b.id !== rule.id), rule] }),
+      bundleSavings: () =>
+        findBundleSavings(
+          get().items.map((i) => ({ productId: i.id, quantity: i.quantity, price: i.price })),
+          get().bundles
+        ),
       revalidate: async () => {
         const current = get().items;
         if (current.length === 0) {
-          return { priceChanged: false, qtyAdjusted: false, removed: [] };
+          return { priceChanged: false, qtyAdjusted: false, bundleChanged: false, removed: [] };
         }
-        let data: { items?: any[] };
+        let data: { items?: any[]; bundles?: BundleRule[] };
         try {
           const res = await fetch("/api/cart/validate", {
             method: "POST",
@@ -188,8 +205,10 @@ export const useCart = create<CartState>()(
           });
         }
 
-        set({ items: next });
-        return { priceChanged, qtyAdjusted, removed };
+        const savingBefore = totalBundleSaving(get().bundleSavings());
+        set({ items: next, bundles: data.bundles ?? get().bundles });
+        const bundleChanged = totalBundleSaving(get().bundleSavings()) !== savingBefore;
+        return { priceChanged, qtyAdjusted, bundleChanged, removed };
       },
     }),
     {

@@ -106,6 +106,13 @@ export default async function OrderSuccessPage({
 
         <div className="space-y-2 text-sm">
           <Row label="Subtotal" value={formatPrice(order.subtotal)} />
+          {order.bundleDiscount > 0 && (
+            <Row
+              label={`Bundle discount${order.bundleNames ? ` (${order.bundleNames})` : ""}`}
+              value={`- ${formatPrice(order.bundleDiscount)}`}
+              className="text-green-700"
+            />
+          )}
           {order.discountAmount > 0 && (
             <Row
               label={`Discount${order.couponCode ? ` (${order.couponCode})` : ""}`}

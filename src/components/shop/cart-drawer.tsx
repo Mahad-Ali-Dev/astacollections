@@ -7,6 +7,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight, Truck, Banknote } from
 import { useCart } from "@/lib/cart-store";
 import { useCartRevalidate } from "@/lib/use-cart-revalidate";
 import { formatPrice } from "@/lib/utils";
+import { bundleSavingNames, totalBundleSaving } from "@/lib/bundles";
 import { GiftOption } from "./gift-option";
 import { isGiftPack } from "@/lib/gift-pack";
 
@@ -18,7 +19,7 @@ export type DrawerDelivery = {
 };
 
 export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
-  const { items, isOpen, close, remove, setQty, subtotal } = useCart();
+  const { items, isOpen, close, remove, setQty, subtotal, bundleSavings: getBundleSavings } = useCart();
   const syncCart = useCartRevalidate();
 
   useEffect(() => {
@@ -40,7 +41,9 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
 
   if (!isOpen) return null;
 
-  const sub = subtotal();
+  const bundleSavings = getBundleSavings();
+  const bundleDiscount = totalBundleSaving(bundleSavings);
+  const sub = subtotal() - bundleDiscount;
   const count = items.reduce((n, i) => n + i.quantity, 0);
   const showBar = !!delivery && delivery.fee > 0 && delivery.freeThreshold > 0;
   const remaining = showBar ? Math.max(0, delivery!.freeThreshold - sub) : 0;
@@ -172,6 +175,12 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
             </ul>
 
             <footer className="space-y-3 border-t border-border/70 bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-6">
+              {bundleDiscount > 0 && (
+                <div className="flex items-baseline justify-between gap-4 text-sm font-medium text-emerald-800">
+                  <p>Bundle discount ({bundleSavingNames(bundleSavings)})</p>
+                  <p className="whitespace-nowrap tabular-nums">- {formatPrice(bundleDiscount)}</p>
+                </div>
+              )}
               <div className="flex items-baseline justify-between">
                 <p className="text-sm font-medium">Subtotal</p>
                 <p className="font-serif text-2xl tabular-nums">{formatPrice(sub)}</p>

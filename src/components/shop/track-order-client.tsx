@@ -35,6 +35,8 @@ type OrderTrackData = {
   shippedAt: string | null;
   subtotal: number;
   discountAmount: number;
+  bundleDiscount: number;
+  bundleNames: string | null;
   shippingFee: number;
   total: number;
   advancePaid: number;
@@ -287,6 +289,12 @@ export function TrackOrderClient() {
                 <span>Subtotal</span>
                 <span className="tabular-nums">{formatPrice(order.subtotal)}</span>
               </div>
+              {order.bundleDiscount > 0 && (
+                <div className="flex justify-between gap-4 text-green-700">
+                  <span>Bundle discount {order.bundleNames && `(${order.bundleNames})`}</span>
+                  <span className="tabular-nums whitespace-nowrap">- {formatPrice(order.bundleDiscount)}</span>
+                </div>
+              )}
               {order.discountAmount > 0 && (
                 <div className="flex justify-between text-green-700">
                   <span>Discount {order.couponCode && `(${order.couponCode})`}</span>

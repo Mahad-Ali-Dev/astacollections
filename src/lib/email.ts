@@ -29,7 +29,7 @@ async function logEmail(args: {
   }
 }
 
-type OrderEmailData = {
+export type OrderEmailData = {
   orderNumber: string;
   customerName: string;
   customerEmail: string;
@@ -40,6 +40,8 @@ type OrderEmailData = {
   paymentMethod: string;
   subtotal: number;
   discountAmount: number;
+  bundleDiscount?: number;
+  bundleNames?: string | null;
   shippingFee: number;
   total: number;
   advancePaid: number;
@@ -248,6 +250,81 @@ export async function sendOrderConfirmation(
   }
 }
 
+/** "You have a new order" email to the store owner. Never throws. */
+export async function sendAdminOrderAlert(
+  order: OrderEmailData & { orderId?: string; notes?: string | null },
+  to: string
+): Promise<{ ok: boolean; reason?: string }> {
+  // Header text: a line break typed into a name must not reach the subject.
+  const subject = `New order ${order.orderNumber}: ${order.customerName}, ${formatPrice(order.total)}`.replace(/\s+/g, " ");
+  const log = { to, subject, kind: "OTHER" as const, orderId: order.orderId ?? null };
+  const fail = async (reason: string) => {
+    console.error("[email] admin order alert failed:", reason);
+    await logEmail({ ...log, status: "FAILED", errorMessage: reason });
+    return { ok: false, reason };
+  };
+  if (!resend) return fail("Email isn't connected: RESEND_API_KEY is missing");
+  try {
+    const { data, error } = await resend.emails.send({
+      from: FROM,
+      to,
+      subject,
+      html: adminOrderAlertHtml(order),
+      // Replying to the alert writes to the customer.
+      ...(order.customerEmail ? { replyTo: order.customerEmail } : {}),
+    });
+    if (error) return fail(error.message);
+    await logEmail({ ...log, status: "SENT", resendId: data?.id });
+    return { ok: true };
+  } catch (e: any) {
+    return fail(e?.message ?? "send failed");
+  }
+}
+
+function adminOrderAlertHtml(o: OrderEmailData & { orderId?: string; notes?: string | null }) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.astacollections.com").replace(/\/$/, "");
+  const link = o.orderId ? `${site}/admin/orders/${o.orderId}` : `${site}/admin/orders`;
+  const row = (label: string, value: string, bold = false) =>
+    `<tr><td style="padding:5px 16px 5px 0;color:#7b6f66;vertical-align:top;white-space:nowrap;">${label}</td><td style="padding:5px 0;${bold ? "font-weight:700;" : ""}">${value}</td></tr>`;
+  const items = o.items
+    .map((i) => {
+      const options = Object.entries(i.selectedAttributes ?? {})
+        .map(([k, v]) => escapeHtml(`${k}: ${v}`))
+        .join(" · ");
+      return `<tr><td style="padding:8px 0;border-bottom:1px solid #ece6e0;">${i.quantity} × ${escapeHtml(i.name)}${options ? `<br><span style="font-size:12px;color:#7b6f66;">${options}</span>` : ""}</td><td style="padding:8px 0;border-bottom:1px solid #ece6e0;text-align:right;white-space:nowrap;vertical-align:top;">${formatPrice(i.price * i.quantity)}</td></tr>`;
+    })
+    .join("");
+  const address = [o.shippingAddress, o.shippingArea, o.shippingCity].filter(Boolean).join(", ");
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
+<body style="margin:0;padding:24px 12px;background:#fbf6f4;font-family:Arial,sans-serif;font-size:14px;color:#1a1a1a;">
+  <div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #ece6e0;border-radius:12px;padding:24px;">
+    <h1 style="margin:0 0 4px;font-size:20px;">New order</h1>
+    <p style="margin:0 0 16px;color:#7b6f66;">${o.orderNumber}</p>
+    <table role="presentation" cellspacing="0" cellpadding="0">
+      ${row("Customer", escapeHtml(o.customerName))}
+      ${row("Phone", `<a href="tel:${encodeURIComponent(o.customerPhone)}" style="color:#1a1a1a;">${escapeHtml(o.customerPhone)}</a>`)}
+      ${o.customerEmail ? row("Email", escapeHtml(o.customerEmail)) : ""}
+      ${row("Address", escapeHtml(address))}
+      ${o.notes ? row("Note", escapeHtml(o.notes)) : ""}
+      ${row("Payment", o.paymentMethod === "COD" ? "Cash on delivery" : "Bank transfer")}
+    </table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0;">${items}</table>
+    <table role="presentation" cellspacing="0" cellpadding="0">
+      ${row("Subtotal", formatPrice(o.subtotal))}
+      ${o.bundleDiscount ? row("Bundle discount", `- ${formatPrice(o.bundleDiscount)}`) : ""}
+      ${o.discountAmount > 0 ? row("Coupon", `- ${formatPrice(o.discountAmount)}${o.couponCode ? ` (${escapeHtml(o.couponCode)})` : ""}`) : ""}
+      ${row("Shipping", o.shippingFee === 0 ? "Free" : formatPrice(o.shippingFee))}
+      ${row("Total", formatPrice(o.total), true)}
+      ${o.paymentMethod === "COD" && o.advancePaid > 0 ? row("Collect on delivery", formatPrice(Math.max(0, o.total - o.advancePaid))) : ""}
+    </table>
+    <a href="${link}" style="display:inline-block;margin-top:20px;padding:12px 22px;background:#1a1a1a;color:#fff;text-decoration:none;border-radius:999px;font-weight:600;">Open this order</a>
+  </div>
+</body>
+</html>`;
+}
+
 function orderConfirmationHtml(o: OrderEmailData) {
   const balanceOnDelivery = Math.max(0, o.total - o.advancePaid);
   const itemsRows = o.items
@@ -353,6 +430,7 @@ function orderConfirmationHtml(o: OrderEmailData) {
             <td style="padding:24px 40px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 ${totalRow("Subtotal", formatPrice(o.subtotal))}
+                ${o.bundleDiscount ? totalRow(`Bundle discount${o.bundleNames ? ` (${escapeHtml(o.bundleNames)})` : ""}`, `- ${formatPrice(o.bundleDiscount)}`, { color: "#15803d" }) : ""}
                 ${o.discountAmount > 0 ? totalRow(`Discount${o.couponCode ? ` (${o.couponCode})` : ""}`, `- ${formatPrice(o.discountAmount)}`, { color: "#15803d" }) : ""}
                 ${totalRow("Shipping", o.shippingFee === 0 ? "Free" : formatPrice(o.shippingFee))}
                 <tr><td colspan="2" style="padding:8px 0;border-top:1px solid #ece6e0;"></td></tr>

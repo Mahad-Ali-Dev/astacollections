@@ -27,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { bundleSavingNames, totalBundleSaving } from "@/lib/bundles";
 import { useCart } from "@/lib/cart-store";
 import { useCartRevalidate } from "@/lib/use-cart-revalidate";
 import { track } from "@/lib/fbpixel";
@@ -46,7 +47,7 @@ type AppliedCoupon = {
 
 export function CheckoutClient({ settings }: { settings: StoreSettings }) {
   const router = useRouter();
-  const { items, subtotal, clear } = useCart();
+  const { items, subtotal, clear, bundleSavings: getBundleSavings } = useCart();
 
   // Which payment methods the admin has enabled, and the default selection.
   const payCfg = resolvePaymentConfig(settings);
@@ -76,7 +77,10 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
   const [submitting, setSubmitting] = useState(false);
 
-  const sub = subtotal();
+  const fullPrice = subtotal();
+  const bundleSavings = getBundleSavings();
+  const bundleDiscount = totalBundleSaving(bundleSavings);
+  const sub = fullPrice - bundleDiscount; // coupons and free delivery work from this
   const codAdvance = payCfg.codAdvance; // 0 ⇒ pure COD (no advance / screenshot)
   const freeThreshold = Number(settings.freeShippingThreshold) || 5000;
   const baseShipping = Number(settings.shippingFee) || 0;
@@ -250,7 +254,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
     // customer the updated bag and make them confirm again — never place an
     // order at a price they were shown but that is no longer current.
     const check = await syncCart({ silent: true });
-    if (check && (check.priceChanged || check.qtyAdjusted || check.removed.length > 0)) {
+    if (check && (check.priceChanged || check.qtyAdjusted || check.bundleChanged || check.removed.length > 0)) {
       if (check.removed.length > 0) {
         toast.warning(
           "Some items are no longer available and were removed. Please review your bag before ordering."
@@ -623,10 +627,17 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
               {/* TOTALS */}
               <div className="space-y-2 text-sm">
-                <Row label="Subtotal" value={formatPrice(sub)} />
+                <Row label="Subtotal" value={formatPrice(fullPrice)} />
+                {bundleDiscount > 0 && (
+                  <Row
+                    label={`Bundle discount (${bundleSavingNames(bundleSavings)})`}
+                    value={`- ${formatPrice(bundleDiscount)}`}
+                    className="text-green-700"
+                  />
+                )}
                 {discount > 0 && (
                   <Row
-                    label="Discount"
+                    label="Coupon discount"
                     value={`- ${formatPrice(discount)}`}
                     className="text-green-700"
                   />

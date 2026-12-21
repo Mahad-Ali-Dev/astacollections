@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { OrderBell } from "./order-bell";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -102,6 +103,7 @@ export function AdminShell({
             {NAV.find((n) => isActive(n.href, n.exact))?.label ?? "Admin"}
           </h1>
           <div className="ml-auto flex items-center gap-3">
+            <OrderBell />
             <Link
               href="/"
               target="_blank"

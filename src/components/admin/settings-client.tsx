@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { StoreSettings } from "@/lib/settings";
+import { OrderAlertsCard } from "./order-alerts-card";
 import { toast } from "sonner";
 
 export function SettingsClient({ initial }: { initial: StoreSettings }) {
@@ -108,6 +109,8 @@ export function SettingsClient({ initial }: { initial: StoreSettings }) {
           .
         </p>
       </section>
+
+      <OrderAlertsCard />
     </div>
   );
 }

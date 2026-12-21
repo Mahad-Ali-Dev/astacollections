@@ -19,6 +19,8 @@ type BundleListItem = {
       name: string;
       slug: string;
       price: number;
+      stock: number;
+      isActive: boolean;
       images: { url: string }[];
     };
   }[];
@@ -99,6 +101,7 @@ export function BundleStrip({ bundles }: { bundles: BundleListItem[] }) {
             product: { price: i.product.price },
           })),
         });
+        const soldOut = b.items.some((i) => i.product.stock < i.quantity || !i.product.isActive);
         const pieces = b.items.reduce((n, i) => n + i.quantity, 0);
         const linkSlug = b.items[0]?.product.slug;
         return (
@@ -136,7 +139,7 @@ export function BundleStrip({ bundles }: { bundles: BundleListItem[] }) {
                     )}
                   </span>
                   <span className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full border border-foreground text-xs font-semibold uppercase tracking-[0.18em] transition-colors group-hover:bg-foreground group-hover:text-background">
-                    View bundle
+                    {soldOut ? "Currently unavailable" : "View bundle"}
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>
                 </span>

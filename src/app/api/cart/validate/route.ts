@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getBundleRules } from "@/lib/bundle-rules";
 import { z } from "zod";
 
 // Reconcile a customer's (client-persisted) cart against live product data.
@@ -75,5 +76,7 @@ export async function POST(req: Request) {
     };
   });
 
-  return NextResponse.json({ items: result });
+  // The bag works out its own bundle savings from these, so the figure keeps up
+  // as the customer changes quantities. The order route recomputes it.
+  return NextResponse.json({ items: result, bundles: await getBundleRules(ids) });
 }

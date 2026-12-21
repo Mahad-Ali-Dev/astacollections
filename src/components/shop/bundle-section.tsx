@@ -28,6 +28,7 @@ export type BundleData = {
       sku: string;
       price: number;
       stock: number;
+      isActive?: boolean;
       images: { url: string }[];
     };
   }[];
@@ -42,6 +43,7 @@ export function BundleSection({
 }) {
   const add = useCart((s) => s.add);
   const open = useCart((s) => s.open);
+  const rememberBundle = useCart((s) => s.rememberBundle);
   const [adding, setAdding] = useState(false);
 
   // Per-item selection state — current product locked in
@@ -53,9 +55,11 @@ export function BundleSection({
 
   // Compute current-selection pricing (only over selected items)
   const selectedItems = bundle.items.filter((i) => selected[i.productId]);
+  // The saving is for the whole set, so it goes as soon as a piece is unticked.
+  const isComplete = selectedItems.length === bundle.items.length;
   const pricing = computeBundlePricing({
     discountType: bundle.discountType,
-    discountValue: bundle.discountValue,
+    discountValue: isComplete ? bundle.discountValue : 0,
     items: selectedItems.map((i) => ({
       productId: i.productId,
       quantity: i.quantity,
@@ -72,6 +76,10 @@ export function BundleSection({
     })),
   });
 
+  const unavailable = bundle.items.filter(
+    (i) => i.product.stock < i.quantity || i.product.isActive === false
+  );
+
   const toggle = (productId: string) => {
     if (productId === currentProductId) return; // current product can't be unchecked
     setSelected({ ...selected, [productId]: !selected[productId] });
@@ -81,31 +89,36 @@ export function BundleSection({
     setAdding(true);
     try {
       let added = 0;
+      // The bag takes the saving off its total; the pieces keep their own prices.
+      rememberBundle({
+        id: bundle.id,
+        name: bundle.name,
+        discountType: bundle.discountType,
+        discountValue: bundle.discountValue,
+        items: bundle.items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+      });
       for (const item of bundle.items) {
         if (!selected[item.productId]) continue;
         const p = item.product;
-        if (p.stock < item.quantity) continue;
-        // Apply per-unit bundle discount proportionally
-        const itemTotal = p.price * item.quantity;
-        const proportion = pricing.original > 0 ? itemTotal / pricing.original : 0;
-        const itemDiscount = pricing.discount * proportion;
-        const discountedPrice = Math.round((itemTotal - itemDiscount) / item.quantity);
-
         add(
           {
             id: p.id,
             name: p.name,
             slug: p.slug,
-            price: discountedPrice,
+            price: p.price,
             image: p.images[0]?.url,
-            sku: `${p.sku}-BNDL`,
+            sku: p.sku,
             stock: p.stock,
           },
           item.quantity
         );
         added += item.quantity;
       }
-      toast.success(`Bundle added — ${added} pieces, you saved ${formatPrice(pricing.discount)}!`);
+      toast.success(
+        pricing.discount > 0
+          ? `Bundle added: ${added} pieces, you saved ${formatPrice(pricing.discount)}!`
+          : `${added} pieces added to your bag`
+      );
       open();
     } finally {
       setAdding(false);
@@ -113,6 +126,9 @@ export function BundleSection({
   };
 
   const selectedCount = selectedItems.length;
+
+  // A set that can't be sold whole can't be sold at the set price either.
+  const isUnavailable = unavailable.length > 0;
 
   return (
     <section className="mt-6 border-2 border-accent/30 rounded-2xl overflow-hidden bg-gradient-to-br from-accent/5 to-transparent">
@@ -138,7 +154,7 @@ export function BundleSection({
         {bundle.items.map((item, i) => {
           const isCurrent = item.productId === currentProductId;
           const isSelected = selected[item.productId];
-          const lowStock = item.product.stock < item.quantity;
+          const lowStock = unavailable.includes(item);
           return (
             <div
               key={item.productId}
@@ -148,14 +164,14 @@ export function BundleSection({
             >
               <button
                 onClick={() => toggle(item.productId)}
-                disabled={isCurrent || lowStock}
+                disabled={isCurrent || isUnavailable}
                 aria-label={isSelected ? "Deselect" : "Select"}
                 className={`h-6 w-6 rounded-md border-2 flex items-center justify-center shrink-0 transition ${
                   isSelected
                     ? "bg-accent border-accent text-accent-foreground"
                     : "border-border hover:border-accent"
                 } ${isCurrent ? "ring-2 ring-accent/30" : ""} ${
-                  isCurrent || lowStock ? "cursor-not-allowed" : "cursor-pointer"
+                  isCurrent || isUnavailable ? "cursor-not-allowed" : "cursor-pointer"
                 }`}
               >
                 {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -211,12 +227,18 @@ export function BundleSection({
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between text-muted-foreground">
             <span>Bundle total ({selectedCount} {selectedCount === 1 ? "item" : "items"})</span>
-            <span className="tabular-nums line-through">{formatPrice(pricing.original)}</span>
+            <span className={`tabular-nums ${pricing.discount > 0 ? "line-through" : ""}`}>{formatPrice(pricing.original)}</span>
           </div>
-          <div className="flex justify-between text-green-700 font-medium">
-            <span>Bundle discount</span>
-            <span className="tabular-nums">- {formatPrice(pricing.discount)}</span>
-          </div>
+          {isComplete ? (
+            <div className="flex justify-between text-green-700 font-medium">
+              <span>Bundle discount</span>
+              <span className="tabular-nums">- {formatPrice(pricing.discount)}</span>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Take all {bundle.items.length} pieces to save {formatPrice(allPricing.discount)}.
+            </p>
+          )}
           <div className="flex justify-between font-semibold text-base pt-1 border-t">
             <span>You pay</span>
             <span className="tabular-nums text-lg">{formatPrice(pricing.final)}</span>
@@ -225,7 +247,7 @@ export function BundleSection({
 
         <Button
           onClick={addBundle}
-          disabled={adding || selectedCount < 2}
+          disabled={adding || isUnavailable || selectedCount < 2}
           variant="gold"
           size="lg"
           className="w-full px-4 sm:px-6 text-[11px] sm:text-sm whitespace-normal sm:whitespace-nowrap"
@@ -235,8 +257,15 @@ export function BundleSection({
               <Loader2 className="h-4 w-4 animate-spin" />
               Adding bundle...
             </>
+          ) : isUnavailable ? (
+            "Bundle currently unavailable"
           ) : selectedCount < 2 ? (
             "Select at least 2 items"
+          ) : pricing.discount <= 0 ? (
+            <>
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              Add {selectedCount} items to bag
+            </>
           ) : (
             <>
               <ShoppingBag className="h-4 w-4 shrink-0" />

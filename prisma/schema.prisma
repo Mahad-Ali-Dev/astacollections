@@ -392,7 +392,9 @@ model Order {
 
   // Money
   subtotal       Float
-  discountAmount Float @default(0)
+  discountAmount Float @default(0) // coupon only
+  bundleDiscount Float @default(0) // "Bundle & Save" savings
+  bundleNames    String? // names kept even if the bundle is deleted
   shippingFee    Float @default(0)
   total          Float
   advancePaid    Float @default(0)

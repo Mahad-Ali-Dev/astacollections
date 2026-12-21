@@ -42,6 +42,8 @@ type Order = {
   notes: string | null;
   subtotal: number;
   discountAmount: number;
+  bundleDiscount: number;
+  bundleNames: string | null;
   shippingFee: number;
   total: number;
   paymentMethod: string;
@@ -199,6 +201,13 @@ export function OrderDetailClient({ order: initial }: { order: Order }) {
             <Separator />
             <div className="space-y-1 text-sm">
               <Row label="Subtotal" value={formatPrice(order.subtotal)} />
+              {order.bundleDiscount > 0 && (
+                <Row
+                  label={`Bundle discount${order.bundleNames ? ` (${order.bundleNames})` : ""}`}
+                  value={`- ${formatPrice(order.bundleDiscount)}`}
+                  className="text-green-700"
+                />
+              )}
               {order.discountAmount > 0 && (
                 <Row
                   label={`Discount${order.couponCode ? ` (${order.couponCode})` : ""}`}

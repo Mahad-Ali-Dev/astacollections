@@ -47,6 +47,8 @@ export async function POST(req: Request) {
         shippedAt: order.shippedAt,
         subtotal: order.subtotal,
         discountAmount: order.discountAmount,
+        bundleDiscount: order.bundleDiscount,
+        bundleNames: order.bundleNames,
         shippingFee: order.shippingFee,
         total: order.total,
         advancePaid: order.advancePaid,

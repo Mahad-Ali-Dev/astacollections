@@ -22,6 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { ProductCard, type ProductCardData } from "./product-card";
 import { formatPrice } from "@/lib/utils";
+import { bundleSavingNames, totalBundleSaving } from "@/lib/bundles";
 import { GiftOption } from "./gift-option";
 import { isGiftPack } from "@/lib/gift-pack";
 
@@ -41,7 +42,7 @@ export function CartPageClient({
   /** Display-only delivery terms from the admin settings (checkout computes the charge). */
   shipping: CartShippingInfo;
 }) {
-  const { items, remove, setQty, subtotal, clear } = useCart();
+  const { items, remove, setQty, subtotal, clear, bundleSavings: getBundleSavings } = useCart();
   const syncCart = useCartRevalidate();
 
   // Reconcile prices/stock with the server on load so the bag reflects current
@@ -54,7 +55,10 @@ export function CartPageClient({
   // asked shoppers to spend more than they needed to.
   const FREE_SHIP_THRESHOLD = shipping.freeThreshold;
   const showFreeShipBar = shipping.fee > 0 && FREE_SHIP_THRESHOLD > 0;
-  const sub = subtotal();
+  const fullPrice = subtotal();
+  const bundleSavings = getBundleSavings();
+  const bundleDiscount = totalBundleSaving(bundleSavings);
+  const sub = fullPrice - bundleDiscount;
   const remaining = Math.max(0, FREE_SHIP_THRESHOLD - sub);
   const progress = showFreeShipBar ? Math.min(100, (sub / FREE_SHIP_THRESHOLD) * 100) : 100;
 
@@ -213,14 +217,20 @@ export function CartPageClient({
                   <span className="text-muted-foreground">
                     Subtotal ({items.reduce((n, i) => n + i.quantity, 0)} items)
                   </span>
-                  <span className="tabular-nums font-medium">{formatPrice(sub)}</span>
+                  <span className="tabular-nums font-medium">{formatPrice(fullPrice)}</span>
                 </div>
+                {bundleDiscount > 0 && (
+                  <div className="flex justify-between gap-4 font-medium text-green-700">
+                    <span>Bundle discount ({bundleSavingNames(bundleSavings)})</span>
+                    <span className="whitespace-nowrap tabular-nums">- {formatPrice(bundleDiscount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-muted-foreground">
                   <span>Shipping</span>
                   <span>Calculated at checkout</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Discount</span>
+                  <span>Coupon</span>
                   <span>Add code at checkout</span>
                 </div>
               </div>

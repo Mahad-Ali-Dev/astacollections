@@ -1,10 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkoutSchema } from "@/lib/validators";
 import { calculateDiscount, generateOrderNumber } from "@/lib/utils";
 import { getSettings, settingsToNumbers } from "@/lib/settings";
 import { resolvePaymentConfig } from "@/lib/payment";
 import { getAdminFromRequest, getCustomerFromRequest } from "@/lib/auth";
+import { getBundleRules } from "@/lib/bundle-rules";
+import { bundleSavingNames, findBundleSavings, totalBundleSaving } from "@/lib/bundles";
+import { alertAdminOfOrder } from "@/lib/order-alerts";
 import { sendOrderConfirmation } from "@/lib/email";
 import { NextRequest } from "next/server";
 import { refreshesStorefront } from "@/lib/storefront";
@@ -112,7 +115,12 @@ async function handlePOST(req: Request) {
       };
     });
 
-    // Apply coupon
+    // Bundle discount, decided here from what is actually being ordered.
+    const bundleSavings = findBundleSavings(orderItems, await getBundleRules(productIds));
+    const bundleDiscount = totalBundleSaving(bundleSavings);
+    const afterBundles = subtotal - bundleDiscount;
+
+    // Apply coupon (on what's left after any bundle discount)
     let coupon = null;
     let discountAmount = 0;
     let couponCode: string | null = null;
@@ -126,9 +134,9 @@ async function handlePOST(req: Request) {
           (!coupon.startsAt || now >= coupon.startsAt) &&
           (!coupon.expiresAt || now <= coupon.expiresAt) &&
           (!coupon.usageLimit || coupon.usageCount < coupon.usageLimit) &&
-          (!coupon.minOrder || subtotal >= coupon.minOrder);
+          (!coupon.minOrder || afterBundles >= coupon.minOrder);
         if (valid) {
-          discountAmount = calculateDiscount(subtotal, coupon);
+          discountAmount = calculateDiscount(afterBundles, coupon);
           couponCode = coupon.code;
         } else {
           coupon = null;
@@ -138,7 +146,7 @@ async function handlePOST(req: Request) {
       }
     }
 
-    const afterDiscount = subtotal - discountAmount;
+    const afterDiscount = afterBundles - discountAmount;
     const finalShipping = afterDiscount >= freeShippingThreshold ? 0 : shippingFee;
     const total = afterDiscount + finalShipping;
     const advancePaid = data.paymentMethod === "COD" ? codAdvance : total;
@@ -163,6 +171,8 @@ async function handlePOST(req: Request) {
           notes: data.notes,
           subtotal,
           discountAmount,
+          bundleDiscount,
+          bundleNames: bundleSavingNames(bundleSavings) || null,
           shippingFee: finalShipping,
           total,
           paymentMethod: data.paymentMethod,
@@ -232,8 +242,7 @@ async function handlePOST(req: Request) {
       return created;
     });
 
-    // Fire-and-forget order confirmation email (don't block on this)
-    sendOrderConfirmation({
+    const placed = {
       orderId: order.id,
       orderNumber: order.orderNumber,
       customerName: order.customerName,
@@ -245,6 +254,8 @@ async function handlePOST(req: Request) {
       paymentMethod: order.paymentMethod,
       subtotal: order.subtotal,
       discountAmount: order.discountAmount,
+      bundleDiscount: order.bundleDiscount,
+      bundleNames: order.bundleNames,
       shippingFee: order.shippingFee,
       total: order.total,
       advancePaid: order.advancePaid,
@@ -258,7 +269,15 @@ async function handlePOST(req: Request) {
         image: i.image,
         selectedAttributes: i.selectedAttributes as Record<string, string> | null,
       })),
-    }).catch((err) => console.error("[orders] email send failed:", err));
+    };
+    // Emails and WhatsApp go out once the customer has their answer. after()
+    // keeps the server alive until they're sent; a failure never touches the order.
+    after(() =>
+      Promise.all([
+        sendOrderConfirmation(placed).catch((err) => console.error("[orders] email send failed:", err)),
+        alertAdminOfOrder({ ...placed, notes: order.notes }),
+      ])
+    );
 
     return NextResponse.json({
       success: true,
