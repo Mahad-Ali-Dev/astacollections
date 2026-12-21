@@ -7,6 +7,8 @@ import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight, Truck, Banknote } from
 import { useCart } from "@/lib/cart-store";
 import { useCartRevalidate } from "@/lib/use-cart-revalidate";
 import { formatPrice } from "@/lib/utils";
+import { GiftOption } from "./gift-option";
+import { isGiftPack } from "@/lib/gift-pack";
 
 export type DrawerDelivery = {
   /** Display-only copy of the admin delivery settings (checkout computes the charge). */
@@ -128,7 +130,7 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    {item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0 && (
+                    {!isGiftPack(item.sku) && item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0 && (
                       <p className="mt-1 text-xs text-muted-foreground">
                         {Object.entries(item.selectedAttributes)
                           .map(([k, v]) => `${k}: ${v}`)
@@ -164,6 +166,9 @@ export function CartDrawer({ delivery }: { delivery?: DrawerDelivery }) {
                   </div>
                 </li>
               ))}
+              <li className="py-5 empty:hidden">
+                <GiftOption />
+              </li>
             </ul>
 
             <footer className="space-y-3 border-t border-border/70 bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-6">

@@ -5,6 +5,10 @@ import { prisma } from "./prisma";
 const FROM = process.env.RESEND_FROM ?? "Asta Collections <orders@astacollections.com>";
 const KEY = process.env.RESEND_API_KEY;
 
+/** Customer-typed text (e.g. a gift message) must not become markup in the email. */
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 const resend = KEY ? new Resend(KEY) : null;
 
 /** Record an email send attempt to the EmailLog table. */
@@ -261,7 +265,7 @@ function orderConfirmationHtml(o: OrderEmailData) {
                 <p style="margin:0;font-size:14px;font-weight:500;color:#1a1a1a;">${i.name}</p>
                 ${
                   i.selectedAttributes && Object.keys(i.selectedAttributes).length > 0
-                    ? `<p style="margin:3px 0 0;font-size:11px;color:#c08775;">${Object.entries(i.selectedAttributes).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>`
+                    ? `<p style="margin:3px 0 0;font-size:11px;color:#c08775;">${Object.entries(i.selectedAttributes).map(([k, v]) => escapeHtml(`${k}: ${v}`)).join(" · ")}</p>`
                     : ""
                 }
                 <p style="margin:4px 0 0;font-size:12px;color:#7b6f66;">${i.quantity} × ${formatPrice(i.price)}</p>

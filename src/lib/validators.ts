@@ -77,7 +77,7 @@ export const checkoutSchema = z.object({
         productId: z.string(),
         quantity: z.number().int().positive(),
         unitPrice: z.number().optional(), // optional override (e.g. variant price)
-        selectedAttributes: z.record(z.string()).optional().nullable(),
+        selectedAttributes: z.record(z.string().max(300)).optional().nullable(),
       })
     )
     .min(1, "Cart is empty"),

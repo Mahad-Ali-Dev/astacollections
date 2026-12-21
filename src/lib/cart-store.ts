@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { track } from "@/lib/fbpixel";
+import { GIFT_MESSAGE_KEY } from "@/lib/gift-pack";
 
 export type SelectedAttributes = Record<string, string>; // { "Ring Size": "7", "Color": "Gold" }
 
@@ -43,6 +44,10 @@ type CartState = {
   items: CartItem[];
   isOpen: boolean;
   add: (item: Omit<CartItem, "quantity" | "key">, qty?: number, selection?: SelectedAttributes) => void;
+  /** Add one gift pack without opening the drawer (it's ticked from inside the bag). */
+  addGiftPack: (item: Omit<CartItem, "quantity" | "key" | "selectedAttributes">) => void;
+  /** Save the gift message on a line. The line key stays the same as it's typed. */
+  setGiftMessage: (key: string, message: string) => void;
   remove: (key: string) => void;
   setQty: (key: string, qty: number) => void;
   clear: () => void;
@@ -90,6 +95,22 @@ export const useCart = create<CartState>()(
           contents: [{ id: item.id, quantity: qty, item_price: item.price }],
         });
       },
+      addGiftPack: (item) => {
+        const wasOpen = get().isOpen;
+        get().add(item);
+        set({ isOpen: wasOpen });
+      },
+      setGiftMessage: (key, message) =>
+        set({
+          items: get().items.map((i) => {
+            if (i.key !== key) return i;
+            const { [GIFT_MESSAGE_KEY]: _old, ...rest } = i.selectedAttributes ?? {};
+            return {
+              ...i,
+              selectedAttributes: message.trim() ? { ...rest, [GIFT_MESSAGE_KEY]: message } : rest,
+            };
+          }),
+        }),
       remove: (key) => set({ items: get().items.filter((i) => i.key !== key) }),
       setQty: (key, qty) => {
         const items = get().items.map((i) =>
@@ -133,7 +154,14 @@ export const useCart = create<CartState>()(
         const removed: string[] = [];
         const next: CartItem[] = [];
 
-        for (const item of current) {
+        // Walk the bag as it is NOW, not as it was before the request: the customer
+        // may have ticked the gift pack or typed a message in the meantime.
+        const checked = new Set(current.map((i) => i.key));
+        for (const item of get().items) {
+          if (!checked.has(item.key)) {
+            next.push(item);
+            continue;
+          }
           const r = map.get(item.key);
           // Missing from the response, deleted/inactive, or fully sold out → drop it.
           if (!r || r.exists === false || (typeof r.stock === "number" && r.stock <= 0)) {

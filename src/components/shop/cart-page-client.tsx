@@ -22,6 +22,8 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { ProductCard, type ProductCardData } from "./product-card";
 import { formatPrice } from "@/lib/utils";
+import { GiftOption } from "./gift-option";
+import { isGiftPack } from "@/lib/gift-pack";
 
 export type CartShippingInfo = {
   fee: number;
@@ -148,7 +150,7 @@ export function CartPageClient({
                     {item.name}
                   </Link>
                   <p className="text-xs text-muted-foreground mt-0.5 font-mono">{item.sku}</p>
-                  {item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0 && (
+                  {!isGiftPack(item.sku) && item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0 && (
                     <p className="text-xs text-muted-foreground mt-1">
                       {Object.entries(item.selectedAttributes).map(([k, v]) => `${k}: ${v}`).join(" · ")}
                     </p>
@@ -198,6 +200,8 @@ export function CartPageClient({
                 </div>
               </article>
             ))}
+
+            <GiftOption />
           </div>
 
           {/* SUMMARY */}
